@@ -663,21 +663,16 @@ test("正文引用与文末脚注编号均使用方括号", () => {
   assert.doesNotMatch(html, /<a[^>]*>1<\/a><\/sup>/);
 });
 
-test("正文目录可独立滚动并随当前章节自动高亮", async () => {
+test("正文目录默认收起，展开后可独立滚动并随当前章节自动高亮", async () => {
   const css = await readFile(new URL("styles.css", root), "utf8");
   const fixture = await readFixture("markdown/legacy-features.md");
   const writingGroup = groupDefinitions.find(({ key }) => key === "writings");
   const page = detailPage(fixtureEntry(writingGroup, { body: fixture }));
   const tocScript = await readFile(new URL("toc.js", root), "utf8");
-  assert.match(css, /\.article-toc > p \{[\s\S]*?font-size: 14\.5px/);
   assert.match(css, /\.article-toc a \{[\s\S]*?font-size: 13\.5px/);
-  assert.match(css, /\.article-toc \{[\s\S]*?overflow-y: auto/);
-  assert.match(css, /\.article-toc \{[\s\S]*?max-height: calc\(100vh - 120px\)/);
-  assert.match(css, /\.article-toc \{[\s\S]*?overscroll-behavior-y: contain/);
-  assert.match(css, /\.article-toc \{[\s\S]*?scrollbar-width: none/);
-  assert.match(css, /\.article-toc::-webkit-scrollbar \{ display: none; \}/);
+  assert.match(css, /\.article-toc ol \{[^}]*max-height:[^}]*overflow-y: auto;[^}]*overscroll-behavior-y: contain/);
   assert.match(css, /\.article-toc a:hover,[\s\S]*?\.article-toc a\[aria-current="location"\][\s\S]*?color: var\(--gray-1000\)/);
-  assert.match(page, /class="article-toc" aria-label="文章目录" tabindex="0"/);
+  assert.match(page, /<aside class="article-toc" aria-label="文章目录">\s*<details>\s*<summary>本文目录<\/summary>\s*<ol tabindex="0" aria-label="章节列表">[\s\S]*?<\/aside>\s*<div class="article-main">/);
   assert.match(page, /src="\/toc\.js(?:\?v=[0-9a-f]{12})?"/);
   assert.match(tocScript, /setAttribute\("aria-current", "location"\)/);
   assert.match(tocScript, /getBoundingClientRect\(\)\.top <= readingLine/);

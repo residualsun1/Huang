@@ -1,7 +1,9 @@
-// 根据正文当前阅读位置，高亮右侧目录中对应的章节。
+// 根据正文当前阅读位置，高亮目录中对应的章节。
 const toc = document.querySelector(".article-toc");
 
 if (toc) {
+  const disclosure = toc.querySelector("details");
+  const list = toc.querySelector("ol");
   const items = [...toc.querySelectorAll('a[href^="#"]')]
     .map((link) => {
       const id = decodeURIComponent(link.hash.slice(1));
@@ -31,6 +33,10 @@ if (toc) {
 
     event.preventDefault();
     event.stopPropagation();
+    // 窄屏的目录位于正文前，先收起再定位，避免收起时改变目标位置。
+    if (getComputedStyle(toc).position !== "sticky") disclosure.open = false;
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     heading.scrollIntoView({ behavior, block: "start" });
     if (window.location.hash !== link.hash) window.history.pushState(null, "", link.hash);
@@ -38,15 +44,17 @@ if (toc) {
   }, { capture: true });
 
   function keepActiveLinkVisible(link) {
+    if (!disclosure.open) return;
+    const inset = 6;
     const linkTop = link.offsetTop;
     const linkBottom = linkTop + link.offsetHeight;
-    const visibleTop = toc.scrollTop + 36;
-    const visibleBottom = toc.scrollTop + toc.clientHeight - 12;
+    const visibleTop = list.scrollTop + inset;
+    const visibleBottom = list.scrollTop + list.clientHeight - inset;
 
     if (linkTop < visibleTop) {
-      toc.scrollTop = Math.max(0, linkTop - 36);
+      list.scrollTop = Math.max(0, linkTop - inset);
     } else if (linkBottom > visibleBottom) {
-      toc.scrollTop += linkBottom - visibleBottom;
+      list.scrollTop += linkBottom - visibleBottom;
     }
   }
 
@@ -79,5 +87,8 @@ if (toc) {
 
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   window.addEventListener("resize", scheduleUpdate);
+  disclosure.addEventListener("toggle", () => {
+    if (activeLink) keepActiveLinkVisible(activeLink);
+  });
   updateActiveHeading();
 }

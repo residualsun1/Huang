@@ -21,7 +21,7 @@
   min-height: 44px;
   align-items: center;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: clamp(64px, 13svh, 112px);
   padding-inline-end: 8px;
   border-radius: 4px;
   color: #626262;
@@ -30,6 +30,7 @@
 }
 .article-back-home:hover { color: #191919; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
+  .article-back-home { margin-bottom: clamp(28px, 6svh, 48px); }
   .detail-editorial .article-header {
     padding-bottom: 24px;
     border-bottom-color: #e2e2e2;

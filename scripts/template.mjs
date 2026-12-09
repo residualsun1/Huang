@@ -153,9 +153,11 @@ function createTableOfContents(html) {
   }));
   if (headings.length < 2) return "";
 
-  return `<aside class="article-toc" aria-label="文章目录" tabindex="0">
-    <p>本文目录</p>
-    <ol>${headings.map((heading) => `<li class="toc-level-${heading.level}"><a href="#${heading.id}">${heading.label}</a></li>`).join("")}</ol>
+  return `<aside class="article-toc" aria-label="文章目录">
+    <details>
+      <summary>本文目录</summary>
+      <ol tabindex="0" aria-label="章节列表">${headings.map((heading) => `<li class="toc-level-${heading.level}"><a href="#${heading.id}">${heading.label}</a></li>`).join("")}</ol>
+    </details>
   </aside>`;
 }
 
@@ -213,12 +215,12 @@ export function detailPage(entry, previousEntry, nextEntry) {
           </div>
         </div>
       </header>
+      ${toc}
       <div class="article-main">
         <article class="prose">${rendered.html}</article>
         ${pagination}
         <footer class="article-footer"><a href="/">← 回到首页</a></footer>
       </div>
-      ${toc}
     </main>
     ${siteFooter()}
     <script defer src="${assetUrl("/code-blocks.js")}"></script>

@@ -762,44 +762,60 @@ a { color: inherit; }
 /* 正文主列：写作文章的上一篇/下一篇卡片放在这里，与正文精确对齐。 */
 .article-main { min-width: 0; }
 
-/* 文章目录固定在视口内；目录过长时鼠标滚轮只滚动目录本身。 */
+/* 目录默认收起，列表展开后可独立滚动。 */
 .article-toc {
-  display: none;
-  position: sticky;
-  top: 96px;
-  overflow-y: auto;
-  max-height: calc(100vh - 120px);
-  margin-top: 64px;
-  padding: 0 8px 8px 16px;
-  border-left: 1px solid var(--gray-alpha-400);
+  margin-top: 8px;
   font-family: var(--body-reading);
-  overscroll-behavior-y: contain;
-  scrollbar-width: none;
 }
 
-.article-toc:focus-visible {
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  outline: 1px solid var(--gray-alpha-400);
-  outline-offset: 4px;
+.article-toc summary {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: -8px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  color: var(--gray-700);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 20px;
+  list-style: none;
 }
 
-/* 隐藏目录滚动条，但保留鼠标滚轮、触控板和键盘滚动。 */
-.article-toc::-webkit-scrollbar { display: none; }
+.article-toc summary::-webkit-details-marker { display: none; }
+.article-toc summary:hover,
+.article-toc details[open] > summary { color: var(--gray-1000); }
 
-.article-toc > p {
-  margin: 0 0 12px;
-  color: var(--gray-1000);
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 22px;
+.article-toc summary::after {
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.article-toc details[open] > summary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
 }
 
 .article-toc ol {
+  position: relative;
   display: grid;
   gap: 8px;
+  max-height: min(40svh, 360px);
   margin: 0;
-  padding: 0;
+  padding: 6px 8px 6px 12px;
+  border-left: 1px solid var(--gray-alpha-400);
   list-style: none;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d5d5d5 transparent;
 }
 
 .article-toc li { min-width: 0; }
@@ -1650,7 +1666,13 @@ a.article-pagination-item:hover {
 
   .article-header { grid-area: heading; }
   .article-main { grid-area: main; }
-  .article-toc { display: block; grid-area: toc; }
+  .article-toc {
+    position: sticky;
+    top: 96px;
+    grid-area: toc;
+    margin-top: 54px;
+    padding-inline-start: 16px;
+  }
 }
 
 /* 手机适配（≤ 600px）：三个栏目共用紧凑的日期、文字与箭头三列。 */
