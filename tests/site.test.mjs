@@ -258,9 +258,9 @@ test("项目、写作和阅读归档页采用聚焦且无摘要的布局", async
   }
 
   assert.match(css, /\.listing \.collection-shell \{[\s\S]*?760px/);
-  assert.match(css, /\.collection-header h1 \{[\s\S]*?color: #1a1a1a;[\s\S]*?font-weight: 400;[\s\S]*?letter-spacing: -0\.02em;/);
+  assert.match(css, /\.collection-header h1 \{[^}]*font-weight: 400;[^}]*letter-spacing: -0\.02em;/);
   assert.match(css, /\.listing \.writing-row \{[\s\S]*?padding: 16px 4px;[\s\S]*?border-bottom: 0;/);
-  assert.match(css, /\.listing \.writing-copy strong \{[\s\S]*?color: #1a1a1a;[\s\S]*?font-size: 17px;[\s\S]*?font-weight: 400;[\s\S]*?letter-spacing: -0\.01em;/);
+  assert.match(css, /\.listing \.writing-copy strong \{[^}]*font-size: 17px;[^}]*font-weight: 400;[^}]*letter-spacing: -0\.01em;/);
 });
 
 test("固定夹具保留参考资料标题，不依赖正式文章", async () => {
@@ -394,9 +394,11 @@ test("移动端 notice、宽表格和文章翻页卡片不会破坏版面", asyn
 
 test("全站使用白底、近黑文字与中性灰界面层", async () => {
   const css = await readFile(new URL("styles.css", root), "utf8");
+  const chrome = await readFile(new URL("site-chrome.css", root), "utf8");
   assert.match(css, /--background-100: #fff;/);
   assert.match(css, /--paper-surface: none;/);
-  assert.match(css, /--gray-1000: #151515;/);
+  assert.match(chrome, /--rs-ink: #202020;/);
+  assert.match(css, /--gray-1000: var\(--rs-ink\);/);
   assert.match(css, /--gray-700: #737373;/);
   assert.match(css, /--accent-700: #151515;/);
   assert.match(css, /--surface-raised: rgba\(248, 248, 248, 0\.94\);/);
@@ -663,7 +665,7 @@ test("正文引用与文末脚注编号均使用方括号", () => {
   assert.doesNotMatch(html, /<a[^>]*>1<\/a><\/sup>/);
 });
 
-test("正文目录默认收起，展开后可独立滚动并随当前章节自动高亮", async () => {
+test("正文目录默认展开，可独立滚动并随当前章节自动高亮", async () => {
   const css = await readFile(new URL("styles.css", root), "utf8");
   const fixture = await readFixture("markdown/legacy-features.md");
   const writingGroup = groupDefinitions.find(({ key }) => key === "writings");
@@ -672,7 +674,7 @@ test("正文目录默认收起，展开后可独立滚动并随当前章节自�
   assert.match(css, /\.article-toc a \{[\s\S]*?font-size: 13\.5px/);
   assert.match(css, /\.article-toc ol \{[^}]*max-height:[^}]*overflow-y: auto;[^}]*overscroll-behavior-y: contain/);
   assert.match(css, /\.article-toc a:hover,[\s\S]*?\.article-toc a\[aria-current="location"\][\s\S]*?color: var\(--gray-1000\)/);
-  assert.match(page, /<aside class="article-toc" aria-label="文章目录">\s*<details>\s*<summary>本文目录<\/summary>\s*<ol tabindex="0" aria-label="章节列表">[\s\S]*?<\/aside>\s*<div class="article-main">/);
+  assert.match(page, /<aside class="article-toc" aria-label="文章目录">\s*<details open>\s*<summary>本文目录<\/summary>\s*<ol tabindex="0" aria-label="章节列表">[\s\S]*?<\/aside>\s*<div class="article-main">/);
   assert.match(page, /src="\/toc\.js(?:\?v=[0-9a-f]{12})?"/);
   assert.match(tocScript, /setAttribute\("aria-current", "location"\)/);
   assert.match(tocScript, /getBoundingClientRect\(\)\.top <= readingLine/);

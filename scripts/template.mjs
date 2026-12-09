@@ -154,7 +154,7 @@ function createTableOfContents(html) {
   if (headings.length < 2) return "";
 
   return `<aside class="article-toc" aria-label="文章目录">
-    <details>
+    <details open>
       <summary>本文目录</summary>
       <ol tabindex="0" aria-label="章节列表">${headings.map((heading) => `<li class="toc-level-${heading.level}"><a href="#${heading.id}">${heading.label}</a></li>`).join("")}</ol>
     </details>

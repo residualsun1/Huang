@@ -1,10 +1,11 @@
 /* Shared site header and footer. */
 :root {
+  --rs-ink: #202020;
   --rs-brand-font: "Libre Baskerville", Georgia, "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "Songti SC", SimSun, serif;
   --rs-serif: var(--rs-brand-font);
   --rs-reading: "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "Songti SC", SimSun, serif;
 }
-.rs-header, .rs-footer, .rs-copyright { color: #191919; font-family: var(--rs-serif); }
+.rs-header, .rs-footer, .rs-copyright { color: var(--rs-ink); font-family: var(--rs-serif); }
 .rs-header { background: #fff; }
 .rs-header *, .rs-footer *, .rs-copyright { box-sizing: border-box; }
 .rs-header a, .rs-footer a { color: inherit; text-decoration: none; }

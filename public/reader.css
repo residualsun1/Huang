@@ -1,12 +1,12 @@
 /* The imported article body keeps its original typography and interactions. */
 .detail-editorial .article-header { padding: max(12px, env(safe-area-inset-top, 0px)) 0 32px; }
-.detail-editorial .article-header h1 { font-size: 29px; line-height: 1.23; color: #353535; }
+.detail-editorial .article-header h1 { font-size: 29px; line-height: 1.23; }
 .detail-editorial .article-subtitle { margin: 14px 0 0; font-family: var(--rs-reading); font-size: 18px; line-height: 1.5; color: #767676; }
 .detail-editorial .article-meta { margin-top: 24px; display: flex; flex-direction: column; align-items: flex-start; }
 .detail-editorial .article-byline { display: flex; align-items: center; flex-wrap: nowrap; gap: 14px; }
 .article-avatar { display: block; width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: 50%; }
 .article-author-details { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; font-size: 13px; line-height: 20px; }
-.detail-editorial .article-author { color: #191919; font-weight: 400; }
+.detail-editorial .article-author { color: var(--rs-ink); font-weight: 400; }
 .detail-editorial .article-author::after { content: none; }
 .article-published {
   font-family: var(--rs-reading);
@@ -28,7 +28,7 @@
   font: 400 14px/1.4 var(--rs-reading);
   text-decoration: none;
 }
-.article-back-home:hover { color: #191919; text-decoration: underline; text-underline-offset: 3px; }
+.article-back-home:hover { color: var(--rs-ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
   .article-back-home { margin-bottom: clamp(28px, 6svh, 48px); }
   .detail-editorial .article-header {

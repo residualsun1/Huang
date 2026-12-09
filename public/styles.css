@@ -71,7 +71,7 @@
   --paper-surface: none;
 
   /* 标题接近黑色，日期和说明文字用可读的中性灰。 */
-  --gray-1000: #151515;
+  --gray-1000: var(--rs-ink);
   --gray-900: #404040;
   --gray-800: #595959;
   --gray-700: #737373;
@@ -612,8 +612,6 @@ a { color: inherit; }
 
 .collection-header h1 {
   margin: 10px 0 0;
-  /* 标题使用略浅于主文字的中性黑。 */
-  color: #1a1a1a;
   font-family: var(--serif);
   font-size: clamp(32px, 5vw, 44px);
   /* 当前字体实际提供 400 / 700；使用真实 400 字重比模拟 300 更稳定。 */
@@ -641,7 +639,6 @@ a { color: inherit; }
 
 /* 归档条目标题使用正常字重和更松的字距，避免窄版面形成粗黑色块。 */
 .listing .writing-copy strong {
-  color: #1a1a1a;
   font-size: 17px;
   font-weight: 400;
   line-height: 25px;
@@ -762,7 +759,7 @@ a { color: inherit; }
 /* 正文主列：写作文章的上一篇/下一篇卡片放在这里，与正文精确对齐。 */
 .article-main { min-width: 0; }
 
-/* 目录默认收起，列表展开后可独立滚动。 */
+/* 目录默认展开，列表可独立滚动。 */
 .article-toc {
   margin-top: 8px;
   font-family: var(--body-reading);
@@ -841,7 +838,7 @@ a { color: inherit; }
 .prose {
   min-width: 0;
   margin: 64px 0 80px;
-  color: #1a1a1a;
+  color: var(--gray-1000);
   font-family: var(--body-reading);
   font-size: 15px;
   line-height: 1.75;
@@ -913,7 +910,6 @@ a { color: inherit; }
 .detail-editorial .prose {
   margin-top: 40px;
   margin-bottom: 50px;
-  color: #1a1a1a;
   font-size: 15.5px;
   line-height: 1.75;
   letter-spacing: 0.01em;
