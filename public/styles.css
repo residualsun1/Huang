@@ -189,7 +189,6 @@ a { color: inherit; }
 .site-header-inner,
 .site-footer-inner,
 .site-shell,
-.article-shell,
 .collection-shell {
   width: min(calc(100% - 48px), var(--page-width));
   margin-inline: auto;
@@ -708,7 +707,6 @@ a { color: inherit; }
 
 /* 文章标题区域：标题、作者、发布日期和文章标签。 */
 .article-header {
-  max-width: 920px;
   padding: 64px 0;
   border-bottom: 1px solid var(--gray-alpha-400);
 }
@@ -755,13 +753,10 @@ a { color: inherit; }
 /* 四个内容栏目均不在详情页显示摘要，因此缩短标题与元信息之间的距离。 */
 .detail-editorial .article-meta { margin-top: 24px; }
 
-/* 桌面端文章布局：左侧正文，右侧 220px 目录。 */
-.article-layout {
-  display: grid;
-  grid-template-columns: minmax(0, var(--article-width)) 220px;
-  gap: 80px;
-  justify-content: center;
-  align-items: start;
+/* 文章主列在视口中居中，宽屏时目录放在右侧留白中。 */
+.article-shell {
+  width: min(calc(100% - 48px), var(--article-width));
+  margin-inline: auto;
 }
 
 /* 正文主列：写作文章的上一篇/下一篇卡片放在这里，与正文精确对齐。 */
@@ -769,6 +764,7 @@ a { color: inherit; }
 
 /* 文章目录固定在视口内；目录过长时鼠标滚轮只滚动目录本身。 */
 .article-toc {
+  display: none;
   position: sticky;
   top: 96px;
   overflow-y: auto;
@@ -812,14 +808,12 @@ a { color: inherit; }
 
 .article-toc a {
   display: block;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--gray-700);
   font-size: 13.5px;
   line-height: 20px;
   text-decoration: none;
-  text-overflow: ellipsis;
   transition: color 160ms ease;
-  white-space: nowrap;
 }
 
 .article-toc a:hover,
@@ -850,7 +844,7 @@ a { color: inherit; }
 .prose h4,
 .prose h5,
 .prose h6 {
-  scroll-margin-top: 96px;
+  scroll-margin-top: 24px;
   color: var(--gray-1000);
   font-family: var(--source-han-serif);
   font-weight: 600;
@@ -1642,14 +1636,21 @@ a.article-pagination-item:hover {
   box-shadow: 0 0 0 2px var(--background-100), 0 0 0 4px var(--accent-700);
 }
 
-@media (max-width: 960px) {
-  .article-layout {
-    display: block;
-    width: min(100%, var(--article-width));
-    margin-inline: auto;
+@media (min-width: 1120px) {
+  .article-shell {
+    display: grid;
+    width: min(calc(100% - 48px), 1200px);
+    grid-template-columns: minmax(144px, 1fr) minmax(0, var(--article-width)) minmax(144px, 1fr);
+    grid-template-areas:
+      ". heading ."
+      ". main toc";
+    column-gap: 36px;
+    align-items: start;
   }
 
-  .article-toc { display: none; }
+  .article-header { grid-area: heading; }
+  .article-main { grid-area: main; }
+  .article-toc { display: block; grid-area: toc; }
 }
 
 /* 手机适配（≤ 600px）：三个栏目共用紧凑的日期、文字与箭头三列。 */
@@ -1658,10 +1659,11 @@ a.article-pagination-item:hover {
   .site-header-inner,
   .site-footer-inner,
   .site-shell,
-  .article-shell,
   .collection-shell {
     width: min(calc(100% - 32px), var(--page-width));
   }
+
+  .article-shell { width: min(calc(100% - 32px), var(--article-width)); }
 
   .listing .collection-shell {
     width: min(calc(100% - 32px), 760px);

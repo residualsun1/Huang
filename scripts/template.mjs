@@ -79,12 +79,12 @@ ${content}${audioScripts}
 </html>`;
 }
 
-export function siteHeader({ homepage = false, showNavigation = true } = {}) {
+export function siteHeader({ homepage = false } = {}) {
   const brandTag = homepage ? "h1" : "p";
   return `<header class="rs-header" id="home">
     <div class="rs-masthead">
       <${brandTag} class="rs-brand"><a href="/" aria-label="Residualsun 首页">Residualsun</a></${brandTag}>
-    </div>${showNavigation ? `
+    </div>
     <nav class="rs-nav" aria-label="主导航">${homepage ? `
       <a href="#home" class="is-active" data-nav-kind="全部">首页</a>
       <a href="#archive" data-nav-kind="全部">归档</a>
@@ -92,7 +92,7 @@ export function siteHeader({ homepage = false, showNavigation = true } = {}) {
       <a href="/">首页</a>
       <a href="/#archive">归档</a>
       <a href="/#about">关于</a>`}
-    </nav>` : ""}
+    </nav>
   </header>`;
 }
 
@@ -199,14 +199,9 @@ export function detailPage(entry, previousEntry, nextEntry) {
     audio: hasAudio(entry.body),
     metingAudio: hasMetingAudio(entry.body),
     math: hasMath(entry.body),
-    content: `${siteHeader({ showNavigation: false })}
-    <main class="article-shell">
+    content: `<main class="article-shell">
       <header class="article-header">
-        <a class="article-back-home" href="/" aria-label="返回首页">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m15 5-7 7 7 7"/>
-          </svg>
-        </a>
+        <a class="article-back-home" href="/" aria-label="返回首页"><span aria-hidden="true">←</span> 首页</a>
         <h1>${escapeHtml(entry.title)}</h1>
         ${subtitle}
         <div class="article-meta">
@@ -218,14 +213,12 @@ export function detailPage(entry, previousEntry, nextEntry) {
           </div>
         </div>
       </header>
-      <div class="article-layout">
-        <div class="article-main">
-          <article class="prose">${rendered.html}</article>
-          ${pagination}
-          <footer class="article-footer"><a href="/">← 回到首页</a></footer>
-        </div>
-        ${toc}
+      <div class="article-main">
+        <article class="prose">${rendered.html}</article>
+        ${pagination}
+        <footer class="article-footer"><a href="/">← 回到首页</a></footer>
       </div>
+      ${toc}
     </main>
     ${siteFooter()}
     <script defer src="${assetUrl("/code-blocks.js")}"></script>

@@ -171,7 +171,6 @@ test("首页图片、图标、字体和筛选脚本均包含在静态构建中",
   assert.match(css, /\.homepage\s*\{[\s\S]*?--rs-serif:\s*var\(--rs-reading\)/);
   assert.match(chrome, /--rs-brand-font:\s*"Libre Baskerville"/);
   assert.match(html, /class="rs-brand"/);
-  assert.match(detail, /class="rs-brand"/);
   assert.doesNotMatch(detail, /homepage\.css|cormorant-garamond/);
   assert.match(detail, /href="\/reader\.css\?v=[0-9a-f]{12}"/);
   assert.match(script, /addEventListener\("hashchange"/);
@@ -301,8 +300,6 @@ test("固定夹具覆盖旧 Hugo 语法与详情页结构", async () => {
   assert.match(rendered, /<summary>查看测试内容<\/summary>/);
   assert.match(page, /class="article-toc"/);
   assert.doesNotMatch(page, /class="breadcrumb"/);
-  assert.match(page, /class="rs-header"/);
-  assert.match(page, /class="rs-brand"/);
   assert.match(page, /class="article-pagination"/);
   assert.match(page, /上一篇文章/);
   assert.match(page, /下一篇文章/);
@@ -327,9 +324,6 @@ test("归档和翻页链接只指向当前存在的文章", async () => {
 
     for (const slug of directoryNames) {
       const page = await readFile(new URL(`${key}/${slug}/index.html`, root), "utf8");
-      const header = page.match(/<header class="rs-header"[^>]*>[\s\S]*?<\/header>/)?.[0] || "";
-      assert.match(header, /class="rs-brand"><a href="\/" aria-label="Residualsun 首页">Residualsun<\/a>/);
-      assert.doesNotMatch(header, /class="rs-nav"/);
       const pagination = page.match(/<nav class="article-pagination"[\s\S]*?<\/nav>/)?.[0] ?? "";
       const paginationTargets = [...pagination.matchAll(new RegExp(`href="/${key}/([^/]+)/"`, "g"))]
         .map((match) => match[1]);
@@ -736,10 +730,12 @@ test("正文与引用中的西文使用 Times New Roman，引用中文使用网�
   assert.match(css, /\.prose code \{[\s\S]*?font-family: var\(--code-font\)/);
 });
 
-test("所有正文的回到首页入口位于正文主列最左侧", async () => {
+test("文章页用标题上方的小链接和页尾链接返回首页", async () => {
   const css = await readFile(new URL("styles.css", root), "utf8");
   for (const group of groupDefinitions) {
     const page = detailPage(fixtureEntry(group));
+    assert.doesNotMatch(page, /class="rs-masthead"/);
+    assert.match(page, /<header class="article-header">\s*<a class="article-back-home" href="\/" aria-label="返回首页">[\s\S]*?<\/a>\s*<h1>/);
     assert.match(page, /<div class="article-main">[\s\S]*?<footer class="article-footer"><a href="\/">← 回到首页<\/a><\/footer>[\s\S]*?<\/div>/);
     assert.doesNotMatch(page, /回到写作|回到Prompt|回到阅读|回到项目/);
   }
