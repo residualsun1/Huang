@@ -1217,42 +1217,50 @@ a { color: inherit; }
   font-weight: 600;
 }
 
-/* 正文标注卡片，按原有类型着色。 */
+/* 正文提示框：用浅色底与细边框区分类型。 */
 .prose .notice-box {
-  --notice-surface: #fafafa;
-  --notice-border: #e2e2e2;
-  --notice-accent: var(--gray-900);
+  --notice-surface: #f5f8fd;
+  --notice-border: #e2e9f5;
 
   min-inline-size: 0;
   max-width: 100%;
   margin: 2em 0;
-  padding: 14px 16px;
+  padding: 16px;
   border: 1px solid var(--notice-border);
-  border-radius: 5px;
+  border-radius: 10px;
   background: var(--notice-surface);
-  box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.12);
 }
 
 /* 将 legend 放入卡片内，保留原有的分组语义。 */
 .prose .notice-box > legend {
   float: left;
   max-inline-size: 100%;
+  margin: 0 0 12px;
   padding: 0;
-  color: var(--notice-accent);
+  color: var(--gray-1000);
   font-family: var(--source-han-serif);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  letter-spacing: 0.04em;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .prose .notice-body {
   clear: both;
   display: flow-root;
   min-width: 0;
-  padding-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--notice-border);
   font-size: 14px;
   line-height: 1.6;
+}
+
+.prose .notice-body blockquote {
+  margin: 1em 0;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--gray-alpha-500);
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .prose .notice-body > :is(p, ul, ol) { margin-bottom: 0.85em; }
@@ -1262,27 +1270,23 @@ a { color: inherit; }
 .prose .notice-body > :is(ul, ol):last-child > li:last-child { margin-bottom: 0; }
 
 .prose .notice-warning {
-  --notice-surface: #fbf7ee;
-  --notice-border: #e9dfca;
-  --notice-accent: #8a571c;
+  --notice-surface: #fdf9f2;
+  --notice-border: #f0e5d1;
 }
 
 .prose .notice-info {
-  --notice-surface: #f2f8f8;
-  --notice-border: #d5e5e5;
-  --notice-accent: #3f6664;
+  --notice-surface: #f8f6fd;
+  --notice-border: #e6e0f3;
 }
 
 .prose .notice-success {
-  --notice-surface: #f3f7ef;
-  --notice-border: #dbe5d3;
-  --notice-accent: #536f49;
+  --notice-surface: #f4faf6;
+  --notice-border: #dcede2;
 }
 
 .prose .notice-danger {
-  --notice-surface: #fbf3f1;
-  --notice-border: #ebd9d4;
-  --notice-accent: #884a3e;
+  --notice-surface: #fdf5f4;
+  --notice-border: #f1dfdc;
 }
 
 @media (max-width: 767px) {
@@ -1773,7 +1777,7 @@ a.article-pagination-item:hover {
 
   .detail-editorial .prose > p { margin-bottom: 2em; }
 
-  .detail-editorial .prose blockquote {
+  .detail-editorial .prose blockquote:not(.notice-body blockquote) {
     margin-inline: 0;
     padding-left: 1.1em;
     font-size: 16px;
