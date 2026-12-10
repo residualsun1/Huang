@@ -1256,8 +1256,7 @@ a { color: inherit; }
   min-width: 0;
   padding-top: 12px;
   border-top: 1px solid var(--notice-border);
-  font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .prose .notice-body blockquote {
