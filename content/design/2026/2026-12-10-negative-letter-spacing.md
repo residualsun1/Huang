@@ -10,7 +10,7 @@ tags:
   - 排版
 ---
 
-![Apple Music 示意图](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-apple-music.webp)
+![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-apple-music.webp)
 
 ## 负字距
 
@@ -60,13 +60,13 @@ tags:
 
 大小写字母搭配时往往会呈现高低起伏——相应地字母上下留出了不规则空白——的视觉效果，如前面的 Apple Music，当字体还被放大时，会更容易通过负字距去除多余空白，进而实现紧凑效果。这种效果我们在 Spotify 和 Youtube 的品牌名中也能看到。
 
-![Spotify 示意图](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-spotify.webp)
+![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-spotify.webp)
 
-![Youtube 示意图](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-youtube.webp)
+![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-youtube.webp)
 
 但如果全是大写字母，如 NETFLIX，则会因为所有字符几乎等高（缺少上下呼吸空间）、全是竖线和方框而容易在使用负字距后挤成一团「竖线墙」。即便是超大字号的品牌字标，字母全大写时往往也只适合极轻微的收紧，或是对特定字母进行微调。
 
-![Netflix 示意图](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-netflix.webp)
+![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-netflix.webp)
 
 {{% notice info "补充" %}}
 
