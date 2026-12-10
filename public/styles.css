@@ -884,12 +884,13 @@ a { color: inherit; }
   letter-spacing: -0.035em;
 }
 
-.prose h1 { margin: 2.4em 0 0.9em; font-size: 36px; line-height: 44px; }
-.prose h2 { margin: 2.5em 0 0.9em; font-size: 28px; line-height: 36px; }
-.prose h3 { margin: 2.25em 0 0.75em; font-size: 22px; line-height: 30px; }
-.prose h4 { margin: 2em 0 0.7em; font-size: 18px; line-height: 28px; }
+.prose h1 { margin: 2.2em 0 0.9em; font-size: 36px; line-height: 44px; }
+.prose h2 { margin: 2.25em 0 0.9em; font-size: 28px; line-height: 36px; }
+.prose > h2:first-of-type { margin-top: 2em; }
+.prose h3 { margin: 2em 0 0.75em; font-size: 22px; line-height: 30px; }
+.prose h4 { margin: 1.8em 0 0.7em; font-size: 18px; line-height: 28px; }
 .prose h5,
-.prose h6 { margin: 1.8em 0 0.6em; font-size: 16px; line-height: 24px; }
+.prose h6 { margin: 1.65em 0 0.6em; font-size: 16px; line-height: 24px; }
 
 /* 有序列表、无序列表及列表项。 */
 .prose ul,

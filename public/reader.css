@@ -45,6 +45,7 @@
 .article-back-home:hover { color: var(--rs-ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
   .article-back-home { margin-bottom: clamp(28px, 6svh, 48px); }
+  .detail-editorial .article-toc { display: none; }
   .detail-editorial .article-header {
     padding-bottom: 24px;
     border-bottom-color: #e2e2e2;
