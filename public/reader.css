@@ -12,8 +12,8 @@
   margin: 16px 0 0;
   color: #6b6b6b;
   font-family: var(--rs-reading);
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: 16px;
+  line-height: 27px;
   overflow-wrap: anywhere;
 }
 .detail-editorial .article-meta { margin-top: 24px; display: flex; flex-direction: column; align-items: flex-start; }
