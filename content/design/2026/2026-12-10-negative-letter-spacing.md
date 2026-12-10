@@ -4,7 +4,7 @@ description: 从 Apple Music 与 Netflix 品牌名理解负字距
 author: 黄国政
 date: 2026-12-10
 slug: negative-letter-spacing
-cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/negative-tracking.webp"
+cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/negative-letter-spacing.webp"
 tags:
   - 网页设计
   - 排版
@@ -12,11 +12,9 @@ tags:
 
 ![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-apple-music.webp)
 
-## 负字距
-
 在 𝕏 上看到一位设计师[介绍](https://x.com/serhanbaydi/status/2130722525092925854?a=bIJS7V6CsddHICf5iJM&s=20) Apple Music 和 Netflix 这类巨头公司的应用字体**饱满**、**具备质感**的原因是使用了「负字距」（Negative Letter Spacing）。
 
-原理也不复杂，具体来说是在字体默认排版的基础上，通过缩短字符之间的距离（间距），以使得文本显得更紧凑，更具整体感，进而将视觉效果从「一个个字母」转化为「一个整体的视觉元素」。[^font-space]
+原理也不复杂，具体来说，就是**在字体默认排版的基础上，通过缩短字符之间的距离（间距），以使得文本显得更紧凑，更具整体感，进而将视觉效果从「一个个字母」转化为「一个整体的视觉元素」**。[^font-space]
 
 简而言之，「负字距」是一种缩短字符间距以达到整体饱满视觉效果的排版技术。
 
