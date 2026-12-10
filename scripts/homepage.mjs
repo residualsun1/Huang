@@ -14,6 +14,7 @@ function readingMinutes(body) {
   const { html } = renderMarkdown(body, { appendFootnotes: false });
   // Keep visible prose, including dialogue and link labels, without generated controls.
   const text = html
+    .replace(/<design-demo\b[\s\S]*?<\/design-demo>/g, " ")
     .replace(/<div class="code-block">[\s\S]*?<\/pre>\s*<\/div>/g, " ")
     .replace(/<div class="prompt-toolbar">[\s\S]*?<\/button>\s*<\/div>/g, " ")
     .replace(/<p class="audio-meting-status"[^>]*>[^<]*<\/p>|<a class="audio-source-link"[^>]*>[^<]*<\/a>/g, " ")
@@ -75,7 +76,7 @@ function entryCard(entry, variant = "archive") {
 
 export function homePage(collections) {
   const entries = homepageEntries(collections);
-  const articles = entries.filter((entry) => entry.image && entry.kind !== "项目");
+  const articles = entries.filter((entry) => entry.image && entry.kind !== "设计");
   const writings = articles.filter((entry) => entry.kind === "写作");
   const lead = writings.find((entry) => entry.pinned) ?? writings[0] ?? articles[0];
   const spotlights = articles.filter((entry) => entry !== lead).slice(0, 4);
@@ -87,17 +88,17 @@ export function homePage(collections) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Residualsun</title>
-  <meta name="description" content="Residualsun 的写作、项目与阅读。">
+  <meta name="description" content="Residualsun 的写作、设计与阅读。">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Residualsun">
-  <meta property="og:description" content="Residualsun 的写作、项目与阅读。">
+  <meta property="og:description" content="Residualsun 的写作、设计与阅读。">
   <meta property="og:url" content="${escapeHtml(siteUrl)}/">
   <meta property="og:image" content="${escapeHtml(new URL("/images/avatar.jpg", `${siteUrl}/`).href)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Residualsun">
-  <meta name="twitter:description" content="Residualsun 的写作、项目与阅读。">
+  <meta name="twitter:description" content="Residualsun 的写作、设计与阅读。">
   <meta name="twitter:image" content="${escapeHtml(new URL("/images/avatar.jpg", `${siteUrl}/`).href)}">
   <link rel="canonical" href="${escapeHtml(siteUrl)}/">
   <link rel="icon" type="image/png" href="${escapeHtml(assetUrl("/favicon.png"))}">
@@ -118,11 +119,11 @@ export function homePage(collections) {
       </section>` : ""}
       <div class="archive-layout">
         <section class="archive" id="archive" aria-label="内容归档">
-          <span class="archive-anchor" id="projects" aria-hidden="true"></span>
+          <span class="archive-anchor" id="design" aria-hidden="true"></span>
           <span class="archive-anchor" id="writings" aria-hidden="true"></span>
           <span class="archive-anchor" id="readings" aria-hidden="true"></span>
           <div class="archive-toolbar">
-            <div class="archive-filters" role="group" aria-label="按内容类型筛选">${["全部", "写作", "项目", "阅读"].map((kind) => `<button type="button" data-kind="${kind}" aria-pressed="${kind === "全部"}">${kind}</button>`).join("")}</div>
+            <div class="archive-filters" role="group" aria-label="按内容类型筛选">${["全部", "写作", "设计", "阅读"].map((kind) => `<button type="button" data-kind="${kind}" aria-pressed="${kind === "全部"}">${kind}</button>`).join("")}</div>
             <span class="result-count" aria-live="polite">${entries.length} 篇</span>
           </div>
           <div class="active-tag" hidden><span></span><button type="button">清除筛选</button></div>

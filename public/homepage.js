@@ -20,7 +20,7 @@
   let filterKey = JSON.stringify(["全部", null]);
 
   function kindForHash(hash) {
-    return { "#projects": "项目", "#writings": "写作", "#readings": "阅读" }[hash] || "全部";
+    return { "#design": "设计", "#writings": "写作", "#readings": "阅读" }[hash] || "全部";
   }
 
   function render(hash = location.hash, animate = true) {

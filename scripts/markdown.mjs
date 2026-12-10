@@ -1,3 +1,5 @@
+import { renderDesignDemo } from "./design-demos.mjs";
+
 const escapeHtml = (value = "") =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -654,6 +656,19 @@ export function renderMarkdown(markdown, options = {}) {
     if (inCode) {
       code.push(line);
       continue;
+    }
+
+    if (/^[ \t]*<design-demo(?=\s|>|$)/i.test(line)) {
+      const source = lines.slice(index).join("\n");
+      const block = source.match(/^[ \t]*<design-demo((?:\s+[a-z][\w-]*\s*=\s*(?:"[^"\r\n]*"|'[^'\r\n]*'))*)\s*>\s*<\/design-demo>[ \t\r]*(?=\n|$)/i);
+      const demo = block && renderDesignDemo(parseShortcodeAttributes(block[1]));
+      if (demo) {
+        flushAll();
+        html.push(demo);
+        index += block[0].split("\n").length - 1;
+        continue;
+      }
+      context.warnings.push("无效的 design-demo 标签，已按普通文本渲染。请检查演示类型、属性和闭合标签。");
     }
 
     const shortcodeBlock = line.match(/^@@HUGO_BLOCK_(\d+)@@$/);

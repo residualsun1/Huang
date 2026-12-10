@@ -47,7 +47,7 @@ tags:
 ```text
 content/writings/2026/example.md
 content/readings/2026/example.md
-content/projects/2026/example.md
+content/design/2026/example.md
 ```
 
 年份文件夹不会进入文章 URL。URL 仍由 Front Matter 的 `slug` 决定；没有填写 `slug` 时，
@@ -232,7 +232,7 @@ print("Hello")
 头部第二个 `---` 之后。三个栏目都可以使用：
 
 ```text
-content/projects/年份/文章.md
+content/design/年份/文章.md
 content/writings/年份/文章.md
 content/readings/年份/文章.md
 ```

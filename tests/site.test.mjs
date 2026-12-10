@@ -12,7 +12,7 @@ import { hasAudio, hasMath, hasMetingAudio, renderMarkdown } from "../scripts/ma
 const root = new URL("../dist/client/", import.meta.url);
 const fixtureRoot = new URL("./fixtures/", import.meta.url);
 const groupDefinitions = [
-  { key: "projects", label: "项目" },
+  { key: "design", label: "设计" },
   { key: "writings", label: "写作" },
   { key: "readings", label: "阅读" },
 ];
@@ -130,12 +130,12 @@ test("编辑式首页包含完整文章、可筛选标签和无脚本阅读入�
     assert.ok(nav.includes(`>${label}</a>`));
   }
   const nav = html.match(/<nav class="rs-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || "";
-  assert.doesNotMatch(nav, />写作<|>项目<|>阅读</);
+  assert.doesNotMatch(nav, />写作<|>设计<|>阅读</);
   const spotlight = html.match(/<section class="spotlight" aria-label="精选内容">([\s\S]*?)<\/section>/)?.[1] || "";
-  const eligibleCount = cards.filter(({ kind, card }) => kind !== "项目" && !card.includes("entry--text-only")).length;
+  const eligibleCount = cards.filter(({ kind, card }) => kind !== "设计" && !card.includes("entry--text-only")).length;
   assert.equal((spotlight.match(/class="entry entry--lead/g) || []).length, Math.min(1, eligibleCount));
   assert.equal((spotlight.match(/class="entry entry--small/g) || []).length, Math.min(4, Math.max(0, eligibleCount - 1)));
-  assert.doesNotMatch(spotlight, /href="\/projects\/|entry--text-only/);
+  assert.doesNotMatch(spotlight, /href="\/design\/|entry--text-only/);
   assert.doesNotMatch(html, /ink-hero|training-animation|ink-animations/);
   assert.match(html, /class="profile-socials" aria-label="社交平台"/);
   assert.match(html, /href="https:\/\/x\.com\/Residualsun1\/"/);
@@ -197,7 +197,7 @@ test("后续新文章自动进入首页，封面保留 GIF/WebP 且内容安全�
   const group = groupDefinitions[0];
   const entries = Array.from({ length: 12 }, (_, index) => fixtureEntry(group, {
     slug: `fixture-${index}`,
-    href: `/projects/fixture-${index}/`,
+    href: `/design/fixture-${index}/`,
     title: `新文章 ${index} <script>`,
     description: "内容包含 </template> 与 & 符号",
     author: '作者 "A"',
@@ -242,7 +242,7 @@ coverAlt: '一张 "封面"'
   assert.doesNotMatch(textOnly, cover);
 });
 
-test("项目、写作和阅读归档页采用聚焦且无摘要的布局", async () => {
+test("设计、写作和阅读归档页采用聚焦且无摘要的布局", async () => {
   const css = await readFile(new URL("styles.css", root), "utf8");
 
   for (const { key, label } of groupDefinitions) {
@@ -261,6 +261,45 @@ test("项目、写作和阅读归档页采用聚焦且无摘要的布局", async
   assert.match(css, /\.collection-header h1 \{[^}]*font-weight: 400;[^}]*letter-spacing: -0\.02em;/);
   assert.match(css, /\.listing \.writing-row \{[\s\S]*?padding: 16px 4px;[\s\S]*?border-bottom: 0;/);
   assert.match(css, /\.listing \.writing-copy strong \{[^}]*font-size: 17px;[^}]*font-weight: 400;[^}]*letter-spacing: -0\.01em;/);
+});
+
+test("设计文章进入首页、归档和站点地图，旧归档配置永久重定向", async () => {
+  const paths = ["index.html", "design/index.html", "design/negative-letter-spacing/index.html", "sitemap.xml", "_redirects"];
+  const [home, archive, article, sitemap, redirects] = await Promise.all(paths.map((file) => readFile(new URL(file, root), "utf8")));
+  const filters = [...home.matchAll(/<button type="button" data-kind="([^"]+)"/g)].map(([, kind]) => kind);
+  assert.deepEqual(filters, ["全部", "写作", "设计", "阅读"]);
+  assert.match(home, /id="design"/);
+  assert.match(home, /data-href="\/design\/negative-letter-spacing\/" data-kind="设计"/);
+  assert.match(archive, /href="\/design\/negative-letter-spacing\/"/);
+  assert.match(archive, /<link rel="canonical" href="https?:\/\/[^"/]+\/design\/"/);
+  assert.match(article, /<link rel="canonical" href="https?:\/\/[^"/]+\/design\/negative-letter-spacing\/"/);
+  assert.match(sitemap, /\/design\/<\/loc>/);
+  assert.match(sitemap, /\/design\/negative-letter-spacing\/<\/loc>/);
+  assert.doesNotMatch(sitemap, /\/projects\//);
+  assert.match(redirects, /^\/projects\/ \/design\/ 301$/m);
+  assert.match(redirects, /^\/projects \/design\/ 301$/m);
+  assert.doesNotMatch(`${home}${archive}`, /\/interactive\//);
+});
+
+test("Markdown 中的交互演示有静态内容，资源按实际使用挂载", () => {
+  const demo = `<design-demo\n  type="letter-spacing" text='<img src=x>' spacing="-3.2" font-size="96">\n</design-demo>`;
+  const body = `演示前\n\n${demo}\n\n演示间\n\n${demo}\n\n演示后`;
+  const article = detailPage(fixtureEntry(groupDefinitions[0], { body }));
+  assert.match(article, /演示前<\/p>\s*<design-demo\b[\s\S]+?<\/design-demo>\s*<p>演示间<\/p>/);
+  assert.equal((article.match(/<design-demo /g) ?? []).length, 2);
+  assert.equal((article.match(/\/interactive\/core\/loader\.js\?/g) ?? []).length, 1);
+  assert.equal((article.match(/\/interactive\/core\/demo\.css\?/g) ?? []).length, 1);
+  assert.match(article, /data-module="\/interactive\/demos\/letter-spacing\.js\?v=[0-9a-f]{12}"/);
+  assert.match(article, /font-size="72"[^>]*--demo-spacing: -0\.032em/);
+  assert.match(article, /data-sample>&lt;img src=x&gt;/);
+  assert.match(article, /<fieldset[^>]*\bdisabled>/);
+  assert.doesNotMatch(article, /<img src=x>/);
+
+  const code = `\`\`\`html\n${demo}\n\`\`\``;
+  const escaped = renderMarkdown('<design-demo type="letter-spacing" onclick="alert(1)"></design-demo>');
+  assert.doesNotMatch(escaped.html, /<design-demo /);
+  assert.equal(escaped.warnings.length, 1);
+  assert.doesNotMatch(detailPage(fixtureEntry(groupDefinitions[1], { body: code })), /<design-demo |\/interactive\//);
 });
 
 test("固定夹具保留参考资料标题，不依赖正式文章", async () => {
@@ -554,7 +593,7 @@ test("数学公式按需加载当前 KaTeX 自动渲染资源", async () => {
 test("文章音频安全渲染、原生降级并按需加载本地 APlayer", async () => {
   const source = '{{< audio title="测试 & 音频" artist="测试作者" url="https://media.example.com/song.mp3" cover="/images/cover.jpg" link="https://example.com/song" >}}';
   const rendered = renderMarkdown(source).html;
-  const group = groupDefinitions.find(({ key }) => key === "projects");
+  const group = groupDefinitions.find(({ key }) => key === "design");
   const audioPage = detailPage(fixtureEntry(group, { body: source }));
   const plainPage = detailPage(fixtureEntry(group, { body: "没有音频的正文。" }));
   const playerScript = await readFile(new URL("audio-player.js", root), "utf8");
@@ -595,7 +634,7 @@ test("文章音频拒绝不安全地址并转义文字", () => {
 test("网易云音频支持结构化 ID 与页面 URL，并单独按需加载 MetingJS", async () => {
   const structured = '{{< audio server="netease" type="song" id="28226058" >}}';
   const compatibleUrl = '{{< audio url="https://music.163.com/#/playlist?id=60198" >}}';
-  const group = groupDefinitions.find(({ key }) => key === "projects");
+  const group = groupDefinitions.find(({ key }) => key === "design");
   const structuredHtml = renderMarkdown(structured).html;
   const compatibleHtml = renderMarkdown(compatibleUrl).html;
   const metingPage = detailPage(fixtureEntry(group, { body: structured }));
@@ -733,7 +772,7 @@ test("文章页用标题上方的小链接和页尾链接返回首页", async ()
     assert.doesNotMatch(page, /class="rs-masthead"/);
     assert.match(page, /<header class="article-header">\s*<a class="article-back-home" href="\/" aria-label="返回首页">[\s\S]*?<\/a>\s*<h1>/);
     assert.match(page, /<div class="article-main">[\s\S]*?<footer class="article-footer"><a href="\/">← 回到首页<\/a><\/footer>[\s\S]*?<\/div>/);
-    assert.doesNotMatch(page, /回到写作|回到Prompt|回到阅读|回到项目/);
+    assert.doesNotMatch(page, /回到写作|回到Prompt|回到阅读|回到设计/);
   }
   assert.match(css, /\.article-footer \{[\s\S]*?margin: 24px 0 96px/);
 });

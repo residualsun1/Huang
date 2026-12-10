@@ -16,7 +16,7 @@ npm run dev
 
 预览默认在 `http://127.0.0.1:4173`。修改 Markdown 或 `public/` 资源后自动重新构建，刷新浏览器即可查看。修改 `scripts/` 模板后重启预览。
 
-文章继续放在 `content/writings/`、`content/projects/`、`content/readings/`，支持年份子目录，例如 `content/writings/2026/example.md`：
+文章放在 `content/writings/`、`content/design/`、`content/readings/`，支持年份子目录，例如 `content/writings/2026/example.md`：
 
 ```md
 ---
@@ -37,6 +37,18 @@ coverAlt: "图片内容的简要说明"
 `title`、`date` 必填；其余字段按需填写。`slug` 决定固定文章网址，已发布文章请保持其值。省略时使用文件名。首页自动读取标题、摘要、日期、标签与封面；标签侧栏自动汇总所有文章。原有文章的 URL 和正文保留。
 
 在文章开头的 YAML 区域修改 `cover`，首页精选与归档卡片会使用同一张图。填可直接打开图片的 HTTPS 地址，带查询参数时也建议用引号包住整个网址。本地图片放在 `public/images/`，对应写法为 `cover: "/images/example.webp"`。`coverAlt` 可选，用来描述图片内容。删掉 `cover` 或将它留空，卡片会只显示文字。动态 WebP 和 GIF 会直接播放。已有的轻缓漂移动效由 `coverAnimated: true` 控制。
+
+## 在 Markdown 中插入交互演示
+
+在正文的两个 Markdown 区块之间单独放置一组标签，属性值用引号包住：
+
+```html
+<design-demo type="letter-spacing" text="Residualsun" spacing="-3" font-size="48"></design-demo>
+```
+
+`spacing` 是字号的百分比数值，`font-size` 以像素为单位。省略可选属性即沿用演示默认值。同一篇文章可插入多个演示，每个实例可使用自己的起始值。
+
+新增演示时，在 `public/interactive/demos/` 下添加一个与 `type` 同名的模块，并在 `scripts/design-demos.mjs` 中注册生成静态 HTML 的函数。静态 HTML 提供标题、示意和说明，用 `assetUrl()` 将对应模块写入 `data-module`。浏览器滚动接近元素时加载模块并调用 `mount(element, signal)`。事件监听用传入的 `signal`，其余资源也在中止时清理。共用布局样式放在 `public/interactive/core/demo.css`。
 
 ## 发布
 

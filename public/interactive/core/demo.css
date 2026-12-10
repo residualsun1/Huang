@@ -1,0 +1,106 @@
+design-demo {
+  display: block;
+  margin-block: 2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--gray-alpha-400);
+  border-radius: 6px;
+  background: var(--gray-alpha-100);
+  color: var(--gray-1000);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.design-demo__title {
+  margin-block-end: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.design-demo__preview {
+  border-block-start: 1px solid var(--gray-alpha-400);
+  padding-block-start: 0.625rem;
+}
+
+.design-demo__caption,
+.design-demo__example {
+  color: var(--gray-800);
+  font-size: 0.875rem;
+}
+
+.design-demo__sample {
+  display: flex;
+  align-items: center;
+  block-size: 6rem;
+  overflow-x: auto;
+  font-family: Georgia, "Times New Roman", "Songti SC", SimSun, serif;
+  font-size: var(--demo-size);
+  line-height: 1.2;
+  letter-spacing: normal;
+  white-space: pre;
+}
+
+.design-demo__sample--adjusted {
+  letter-spacing: var(--demo-spacing);
+}
+
+.design-demo__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.5rem 1.5rem;
+  min-inline-size: 0;
+  margin: 1rem 0 0;
+  padding: 1rem 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--gray-alpha-400);
+}
+
+.design-demo__control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.design-demo__control input,
+.design-demo__reset {
+  box-sizing: border-box;
+  min-block-size: 44px;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.design-demo__control input {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  accent-color: var(--gray-900);
+}
+
+.design-demo__text input,
+.design-demo__reset {
+  border: 1px solid var(--gray-alpha-500);
+  border-radius: 4px;
+  background: var(--rs-paper, white);
+  padding-inline: 0.625rem;
+}
+
+.design-demo__text input {
+  margin-block-start: 0.25rem;
+  font-size: 1rem;
+}
+
+.design-demo__reset {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.design-demo__controls :disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+@media (max-width: 36rem) {
+  .design-demo__controls { grid-template-columns: minmax(0, 1fr); }
+}

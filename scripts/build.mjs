@@ -18,7 +18,7 @@ const buildCommit = String(process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB
 let stylesVersion = "development";
 
 const groups = [
-  { key: "projects", number: "01", label: "项目", eyebrow: "PROJECT" },
+  { key: "design", number: "01", label: "设计", eyebrow: "DESIGN" },
   { key: "writings", number: "02", label: "写作", eyebrow: "WRITING" },
   { key: "readings", number: "03", label: "阅读", eyebrow: "READING" },
 ];
