@@ -36,6 +36,26 @@
   font-weight: 400;
 }
 
+/* 框外引用略放大楷体汉字的字面，西文与正文的字号不变。 */
+@font-face {
+  font-family: "FandolKai Quote";
+  src:
+    local("Kaiti"),
+    local("Kaiti SC"),
+    local("STKaiti"),
+    local("楷体"),
+    local("SimKai"),
+    local("AR PL KaitiM GB"),
+    local("DFKai-SB"),
+    local("FandolKai"),
+    url("https://cdn.jsdelivr.net/gh/residualsun1/infont/AR-PL-KaitiM-GB-from-yihui.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 103%;
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF;
+}
+
 /* 繁体引用优先使用 iOS/macOS 的繁体楷体，其他设备回退到站内 Big5 楷体。 */
 @font-face {
   font-family: "FandolKai TC";
@@ -924,6 +944,10 @@ a { color: inherit; }
   color: var(--gray-800);
   font-size: inherit;
   line-height: inherit;
+}
+
+.detail-editorial .prose blockquote:not(.notice-body blockquote) {
+  font-family: "FandolKai Quote", var(--body-kai);
 }
 
 /* 框外引文的边线只在悬停时显色，预留边线宽度以免文字移动。 */
