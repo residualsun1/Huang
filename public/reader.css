@@ -1,7 +1,21 @@
 /* The imported article body keeps its original typography and interactions. */
 .detail-editorial .article-header { padding: max(12px, env(safe-area-inset-top, 0px)) 0 32px; }
-.detail-editorial .article-header h1 { font-size: 29px; line-height: 1.23; }
-.detail-editorial .article-subtitle { margin: 14px 0 0; font-family: var(--rs-reading); font-size: 18px; line-height: 1.5; color: #767676; }
+.detail-editorial .article-header h1 {
+  font-size: clamp(26px, 5vw, 32px);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.detail-editorial .article-subtitle {
+  margin: 16px 0 0;
+  color: #6b6b6b;
+  font-family: var(--rs-reading);
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
 .detail-editorial .article-meta { margin-top: 24px; display: flex; flex-direction: column; align-items: flex-start; }
 .detail-editorial .article-byline { display: flex; align-items: center; flex-wrap: nowrap; gap: 14px; }
 .article-avatar { display: block; width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: 50%; }
@@ -35,7 +49,7 @@
     padding-bottom: 24px;
     border-bottom-color: #e2e2e2;
   }
-  .detail-editorial .article-header h1 { line-height: 1.50; }
+  .detail-editorial .article-subtitle { margin-top: 12px; }
   .detail-editorial .prose { margin-top: 24px; }
   .detail-editorial .prose > :first-child { margin-top: 0; }
 }
