@@ -926,6 +926,11 @@ a { color: inherit; }
   line-height: inherit;
 }
 
+/* 框外引文的边线只在悬停时显色，预留边线宽度以免文字移动。 */
+.detail-editorial .prose blockquote:not(:hover, .notice-body blockquote) {
+  border-left-color: transparent;
+}
+
 /* 列表项中的引用属于当前序列内容，收紧外边距以保持层级连续。 */
 .detail-editorial .prose li > blockquote { margin: 0.85em 0 0.65em; }
 
