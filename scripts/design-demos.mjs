@@ -30,10 +30,7 @@ function renderLetterSpacingLab(attributes) {
 
   return `<design-demo type="letter-spacing-lab" text="${text}" spacing="${spacing}" font-size="${size}" font-weight="${weight}" data-module="${moduleUrl}" role="region" aria-label="Typography Lab" style="--demo-size: ${size}px; --demo-spacing: ${em(spacing)}; --demo-weight: ${weight}">
     <div class="design-demo__header">
-      <div>
-        <div class="design-demo__title" lang="en">Typography Lab</div>
-        <div class="design-demo__muted">字距实验室 · 实时排版对照</div>
-      </div>
+      <div class="design-demo__title" lang="en">Typography Lab</div>
       <button type="button" class="design-demo__chip" data-action="theme" aria-pressed="false" disabled>深色预览</button>
     </div>
     <div class="design-demo__preview">

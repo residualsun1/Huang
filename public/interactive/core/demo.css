@@ -1,5 +1,4 @@
 design-demo {
-  --demo-surface: #f9f9f8;
   --demo-panel: #f0f0f2;
   --demo-ink: #202020;
   --demo-muted: #626265;
@@ -13,14 +12,14 @@ design-demo {
   padding: clamp(0.75rem, 2.5vw, 1.25rem);
   border: 1px solid var(--demo-line);
   border-radius: 18px;
-  background: var(--demo-surface);
+  background: var(--background-100);
   color: var(--demo-ink);
-  font: 400 0.9375rem/1.45 "Segoe UI Variable", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font: 400 0.9375rem/1.45 var(--body-reading);
 }
 
 .design-demo__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   margin-block-end: clamp(1rem, 3vw, 1.75rem);
@@ -40,10 +39,6 @@ design-demo {
 .design-demo__caption {
   color: var(--demo-muted);
   font-size: 0.8125rem;
-}
-
-.design-demo__header .design-demo__muted {
-  margin-block-start: 0.125rem;
 }
 
 .design-demo__preview {
