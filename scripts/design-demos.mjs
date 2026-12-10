@@ -8,7 +8,7 @@ function initialNumber(value, fallback, min, max, decimals = 0) {
 
 const spacingRange = { min: -10, max: 5, step: 0.1 };
 const weights = [[400, "Regular"], [500, "Medium"], [600, "Semibold"], [700, "Bold"]];
-const presets = ["Midnight Sun", "Apple Music", "NETFLIX", "Residualsun", "霸王别姬"];
+const presets = ["Spotify", "Apple Music", "NETFLIX", "Youtube", "Residualsun", "霸王别姬"];
 const scale = [[3, "宽松"], [0, "默认"], [-2, "轻微收紧"], [-4, "明显收紧"], [-8, "过度收紧"]];
 const percent = (value) => `${value > 0 ? "+" : ""}${value}%`;
 const em = (value) => `${Number((value / 100).toFixed(3))}em`;

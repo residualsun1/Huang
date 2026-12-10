@@ -1,15 +1,18 @@
 ---
-title: 理解负字距：为什么大标题需要收紧字母间距？
-description: 从 Apple Music 和 Netflix 品牌名字体学习负字距
+title: 负字距：收紧字符间距
+description: 从 Apple Music 与 Netflix 品牌名理解负字距
 author: 黄国政
 date: 2026-12-10
 slug: negative-letter-spacing
+cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/negative-tracking.webp"
 tags:
   - 网页设计
   - 排版
 ---
 
 ## 负字距
+
+![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/2026/12/12-10-apple-music.webp)
 
 在 𝕏 上看到一位设计师[介绍](https://x.com/serhanbaydi/status/2130722525092925854?a=bIJS7V6CsddHICf5iJM&s=20) Apple Music 和 Netflix 这类巨头公司的应用字体**饱满**、**具备质感**的原因是使用了「负字距」（Negative Letter Spacing）。
 
@@ -21,7 +24,7 @@ tags:
 
 <design-demo
   type="letter-spacing-lab"
-  text="Residualsun"
+  text="Apple Music"
   spacing="-2"
   font-size="48"
   font-weight="700">
@@ -55,14 +58,25 @@ tags:
 
 粗字体（Bold）由于笔画占的面积更大，需要更强的凝聚力，通常回避细字体更适合使用负字距。部分专为大标题设计的 Display 字体则在出厂时被设计师收集国，便不再适合增加负字距。
 
-大小写字母搭配时往往会呈现高低起伏——相应地字母上下留出了不规则空白——的视觉效果，如前面的 Residualsun、Apple Music，当字体还被放大时，会更容易通过负字距去除多余空白，进而实现紧凑效果。但如果全是大写字母，如 NETFLIX，则会因为所有字符几乎等高（缺少上下呼吸空间）、全是竖线和方框而容易在使用负字距后挤成一团「竖线墙」。即便是超大字号的品牌字标，字母全大写时往往也只适合极轻微的收紧，或是对特定字母进行微调。
+大小写字母搭配时往往会呈现高低起伏——相应地字母上下留出了不规则空白——的视觉效果，如前面的 Apple Music，当字体还被放大时，会更容易通过负字距去除多余空白，进而实现紧凑效果。这种效果我们在 Spotify 和 Youtube 的品牌名中也能看到。
+
+![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/2026/12/12-10-spotify.webp)
+
+![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/2026/12/12-10-youtube.webp)
+
+但如果全是大写字母，如 NETFLIX，则会因为所有字符几乎等高（缺少上下呼吸空间）、全是竖线和方框而容易在使用负字距后挤成一团「竖线墙」。即便是超大字号的品牌字标，字母全大写时往往也只适合极轻微的收紧，或是对特定字母进行微调。
+
+![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/2026/12/12-10-netflix.webp)
+
+{{% notice info "补充" %}}
 
 本网站的 CSS 设置同样遵循这一原理。
 
-```
-详情页主标题 .detail-editorial .article-header h1 用的是负字距 letter-spacing: -0.035em；
-而渲染 01 / PROJECT、02 / WRITING 这类 12px 全大写英文小标签的 .section-kicker，用的反而是正字距 letter-spacing: 0.08em。
-```
+详情页主标题 `.detail-editorial` `.article-header h1` 用的是负字距 `letter-spacing: -0.035em`；
+
+而渲染 `01 / PROJECT`、`02 / WRITING` 这类 `12px` 全大写英文小标签的 .`section-kicker`，用的反而是正字距 `letter-spacing: 0.08em`。
+
+{{% /notice %}}
 
 汉字时高填充率的方块字，本身几乎没有拉丁字母般天然的斜边和凹凸余量，因而在相同负百分比的情况下，中文会比英文更早出现拥挤感。
 
