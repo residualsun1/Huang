@@ -1161,14 +1161,15 @@ a { color: inherit; }
   padding: 0.2em 0;
 }
 
-/* 构建阶段生成的语法高亮色：在暖灰纸面上增加色相区分，同时避免高饱和刺眼感。 */
-.token-comment { color: #777; font-style: italic; }
-.token-keyword,
-.token-tag { color: #222; font-weight: 600; }
-.token-string { color: #555; }
-.token-property { color: #444; }
+/* 语法高亮参考 GitHub Light，注释采用对比度更高的灰。 */
+.token-comment { color: #57606a; font-style: italic; }
+.token-keyword { color: #cf222e; font-weight: 600; }
+.token-tag { color: #116329; font-weight: 600; }
+.token-selector { color: #8250df; }
+.token-string { color: #0a3069; }
+.token-property { color: #116329; }
 .token-number,
-.token-constant { color: #555; }
+.token-constant { color: #0550ae; }
 
 /* 正文链接及悬浮下划线颜色。 */
 .prose a {

@@ -497,11 +497,12 @@ test("代码块拥有本地高亮样式、复制按钮脚本与横向滚动", as
   assert.match(css, /\.code-block \{[\s\S]*?box-shadow:/);
   assert.match(css, /\.code-toolbar \{/);
   assert.match(css, /\.code-toolbar \{[\s\S]*?min-height: 40px;[\s\S]*?padding: 3px 10px 3px 14px/);
-  assert.match(css, /\.token-keyword/);
-  assert.match(css, /\.token-tag \{ color: #222; font-weight: 600; \}/);
-  assert.match(css, /\.token-string \{ color: #555; \}/);
-  assert.match(css, /\.token-property \{ color: #444; \}/);
-  assert.match(css, /\.token-constant \{ color: #555; \}/);
+  assert.match(css, /\.token-keyword \{ color: #cf222e;/);
+  assert.match(css, /\.token-tag \{ color: #116329; font-weight: 600; \}/);
+  assert.match(css, /\.token-selector \{ color: #8250df; \}/);
+  assert.match(css, /\.token-string \{ color: #0a3069; \}/);
+  assert.match(css, /\.token-property \{ color: #116329; \}/);
+  assert.match(css, /\.token-constant \{ color: #0550ae; \}/);
   assert.match(script, /navigator\.clipboard/);
   assert.match(script, /\.prose \.code-block, \.prose \.prompt-block/);
   assert.match(script, /querySelector\("\.inline-prompt-copy-btn"\)/);
@@ -515,6 +516,15 @@ test("代码块拥有本地高亮样式、复制按钮脚本与横向滚动", as
   assert.match(shellCode, /token-keyword">if<\/span>/);
   assert.match(shellCode, /token-string">&#039;ok&#039;<\/span>/);
   assert.doesNotMatch(shellUrl, /token-comment/);
+});
+
+test("CSS 高亮区分选择器、声明属性和带单位的数值", () => {
+  const source = "```css\n.article-title, #main:hover {\n  letter-spacing: -0.02em;\n  --opacity: .5;\n  color: #fff;\n}\n```";
+  const html = renderMarkdown(source).html;
+  assert.match(html, /token-selector">\.article-title<\/span>, <span class="token token-selector">#main<\/span>:hover/);
+  assert.match(html, /token-property">letter-spacing<\/span>: <span class="token token-number">-0\.02em<\/span>/);
+  assert.match(html, /token-property">--opacity<\/span>: <span class="token token-number">\.5<\/span>/);
+  assert.match(html, /token-property">color<\/span>: #fff;/);
 });
 
 test("Prompt 与 React 围栏生成可区分的对话组件并兼容中文旧写法", async () => {

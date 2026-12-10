@@ -50,6 +50,7 @@
     padding-bottom: 24px;
     border-bottom-color: #e2e2e2;
   }
+  .detail-editorial .article-header h1 { text-wrap: wrap; }
   .detail-editorial .article-subtitle { margin-top: 12px; }
   .detail-editorial .prose { margin-top: 24px; }
   .detail-editorial .prose > :first-child { margin-top: 0; }

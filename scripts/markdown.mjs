@@ -292,6 +292,7 @@ function parseFenceInfo(value) {
 
 function highlightCode(source, language) {
   const normalized = normalizeLanguage(language);
+  const isCss = normalized === "css";
   const keywords = languageKeywords[normalized] || new Set();
   const hashComments = new Set(["python", "shell", "powershell", "yaml", "yml"]);
   const slashComments = new Set(["javascript", "typescript", "java", "c", "cpp", "csharp", "go", "rust", "swift", "kotlin"]);
@@ -341,17 +342,30 @@ function highlightCode(source, language) {
       continue;
     }
 
-    const number = rest.match(/^(?:0x[\da-f]+|\d+(?:\.\d+)?)/i);
+    // A class or ID before a rule's opening brace is a selector, including in nested rules.
+    const selector = isCss && rest.match(/^[.#]-?[a-z_][\w-]*(?=[^;{}]*\{)/i);
+    if (selector) {
+      html += token("selector", selector[0]);
+      index += selector[0].length;
+      continue;
+    }
+
+    const number = rest.match(isCss
+      ? /^[+-]?(?:\d*\.\d+|\d+)(?:[a-z]+|%)?/i
+      : /^(?:0x[\da-f]+|\d+(?:\.\d+)?)/i);
     if (number) {
       html += token("number", number[0]);
       index += number[0].length;
       continue;
     }
 
-    const identifier = rest.match(/^[A-Za-z_$][\w$-]*/);
+    const identifier = rest.match(isCss ? /^-{0,2}[a-z_][\w-]*/i : /^[A-Za-z_$][\w$-]*/);
     if (identifier) {
       const value = identifier[0];
-      if (keywords.has(value)) html += token("keyword", value);
+      const declaration = isCss && /^\s*:[^;{}]*(?:[;}]|$)/.test(rest.slice(value.length))
+        && /(?:^|[;{}])(?:\s|\/\*[\s\S]*?\*\/)*$/.test(source.slice(0, index));
+      if (declaration) html += token("property", value);
+      else if (keywords.has(value)) html += token("keyword", value);
       else if (constants.has(value)) html += token("constant", value);
       else html += escapeHtml(value);
       index += value.length;
