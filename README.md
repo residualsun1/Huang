@@ -43,12 +43,14 @@ coverAlt: "图片内容的简要说明"
 在正文的两个 Markdown 区块之间单独放置一组标签，属性值用引号包住：
 
 ```html
-<design-demo type="letter-spacing" text="Residualsun" spacing="-3" font-size="48"></design-demo>
+<design-demo type="letter-spacing-lab" text="Residualsun" spacing="-2" font-size="48" font-weight="700"></design-demo>
+
+<design-demo type="letter-spacing-scale" text="Apple Music"></design-demo>
 ```
 
-`spacing` 是字号的百分比数值，`font-size` 以像素为单位。省略可选属性即沿用演示默认值。同一篇文章可插入多个演示，每个实例可使用自己的起始值。
+`spacing` 是字号的百分比数值，`font-size` 以像素为单位，`font-weight` 可用 `400`、`500`、`600`、`700`。省略可选属性即沿用演示默认值。同一篇文章可插入多个演示，每个实例可使用自己的起始值。`letter-spacing-scale` 仅接受样本文字，生成五档静态对照。
 
-新增演示时，在 `public/interactive/demos/` 下添加一个与 `type` 同名的模块，并在 `scripts/design-demos.mjs` 中注册生成静态 HTML 的函数。静态 HTML 提供标题、示意和说明，用 `assetUrl()` 将对应模块写入 `data-module`。浏览器滚动接近元素时加载模块并调用 `mount(element, signal)`。事件监听用传入的 `signal`，其余资源也在中止时清理。共用布局样式放在 `public/interactive/core/demo.css`。
+新增类型时，在 `scripts/design-demos.mjs` 中注册生成静态 HTML 的函数。需要交互时，在 `public/interactive/demos/` 下添加一个与 `type` 同名的模块，并用 `assetUrl()` 将模块路径写入 `data-module`。浏览器滚动接近元素时加载模块并调用 `mount(element, signal)`。事件监听用传入的 `signal`，其余资源也在中止时清理。共用样式放在 `public/interactive/core/demo.css`。
 
 ## 发布
 

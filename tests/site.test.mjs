@@ -282,24 +282,37 @@ test("设计文章进入首页、归档和站点地图，旧归档配置永久�
 });
 
 test("Markdown 中的交互演示有静态内容，资源按实际使用挂载", () => {
-  const demo = `<design-demo\n  type="letter-spacing" text='<img src=x>' spacing="-3.2" font-size="96">\n</design-demo>`;
+  const demo = `<design-demo\n  type="letter-spacing-lab" text='<img src=x>' spacing="-3.2" font-size="96" font-weight="500">\n</design-demo>`;
   const body = `演示前\n\n${demo}\n\n演示间\n\n${demo}\n\n演示后`;
   const article = detailPage(fixtureEntry(groupDefinitions[0], { body }));
   assert.match(article, /演示前<\/p>\s*<design-demo\b[\s\S]+?<\/design-demo>\s*<p>演示间<\/p>/);
   assert.equal((article.match(/<design-demo /g) ?? []).length, 2);
   assert.equal((article.match(/\/interactive\/core\/loader\.js\?/g) ?? []).length, 1);
   assert.equal((article.match(/\/interactive\/core\/demo\.css\?/g) ?? []).length, 1);
-  assert.match(article, /data-module="\/interactive\/demos\/letter-spacing\.js\?v=[0-9a-f]{12}"/);
-  assert.match(article, /font-size="72"[^>]*--demo-spacing: -0\.032em/);
+  assert.match(article, /data-module="\/interactive\/demos\/letter-spacing-lab\.js\?v=[0-9a-f]{12}"/);
+  assert.match(article, /font-size="80" font-weight="500"[^>]*--demo-spacing: -0\.032em/);
   assert.match(article, /data-sample>&lt;img src=x&gt;/);
+  assert.match(article, /data-pixel-value>-2\.56 px/);
   assert.match(article, /<fieldset[^>]*\bdisabled>/);
   assert.doesNotMatch(article, /<img src=x>/);
 
   const code = `\`\`\`html\n${demo}\n\`\`\``;
-  const escaped = renderMarkdown('<design-demo type="letter-spacing" onclick="alert(1)"></design-demo>');
+  const escaped = renderMarkdown('<design-demo type="letter-spacing-lab" onclick="alert(1)"></design-demo>');
   assert.doesNotMatch(escaped.html, /<design-demo /);
   assert.equal(escaped.warnings.length, 1);
   assert.doesNotMatch(detailPage(fixtureEntry(groupDefinitions[1], { body: code })), /<design-demo |\/interactive\//);
+});
+
+test("字距分档区输出五个静态样本，单独使用时只加载共用样式", () => {
+  const body = '<design-demo type="letter-spacing-scale" text="Apple & Music"></design-demo>';
+  const article = detailPage(fixtureEntry(groupDefinitions[0], { body }));
+  const scale = article.match(/<design-demo type="letter-spacing-scale"[^>]*>[\s\S]*?<\/design-demo>/)?.[0] ?? "";
+
+  assert.deepEqual([...scale.matchAll(/style="--demo-spacing: ([^"]+)"/g)].map(([, value]) => value),
+    ["0.03em", "0em", "-0.02em", "-0.04em", "-0.08em"]);
+  assert.equal((scale.match(/--adjusted">Apple &amp; Music</g) ?? []).length, 5);
+  assert.match(article, /\/interactive\/core\/demo\.css\?/);
+  assert.doesNotMatch(article, /\/interactive\/core\/loader\.js|data-module=/);
 });
 
 test("固定夹具保留参考资料标题，不依赖正式文章", async () => {

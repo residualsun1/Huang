@@ -29,6 +29,7 @@ function layout({
   metingAudio = false,
   math = false,
   designDemos = false,
+  interactiveDemos = false,
   pathname = "/",
   index = true,
 }) {
@@ -51,7 +52,8 @@ function layout({
   ${metingAudio ? '<script defer src="/vendor/meting/2.0.2/Meting.min.js"></script>' : ""}
   <script defer src="${assetUrl("/audio-player.js")}"></script>` : "";
   const designDemoAssets = designDemos ? `
-  <link rel="stylesheet" href="${assetUrl("/interactive/core/demo.css")}">
+  <link rel="stylesheet" href="${assetUrl("/interactive/core/demo.css")}">` : "";
+  const designDemoLoader = interactiveDemos ? `
   <script type="module" src="${assetUrl("/interactive/core/loader.js")}"></script>` : "";
   return `<!doctype html>
 <html lang="zh-CN">
@@ -75,7 +77,7 @@ function layout({
   <link rel="stylesheet" href="${assetUrl("/fonts.css")}">
   <link rel="stylesheet" href="${assetUrl("/styles.css")}">
   <link rel="stylesheet" href="${assetUrl("/site-chrome.css")}">
-  <link rel="stylesheet" href="${assetUrl("/reader.css")}">${mathAssets}${audioStyles}${designDemoAssets}
+  <link rel="stylesheet" href="${assetUrl("/reader.css")}">${mathAssets}${audioStyles}${designDemoAssets}${designDemoLoader}
 </head>
 <body class="${escapeHtml(bodyClass)}">
 ${content}${audioScripts}
@@ -206,6 +208,7 @@ export function detailPage(entry, previousEntry, nextEntry) {
     metingAudio: hasMetingAudio(entry.body),
     math: hasMath(entry.body),
     designDemos: rendered.html.includes("<design-demo "),
+    interactiveDemos: /<design-demo [^>]*\bdata-module="/.test(rendered.html),
     content: `<main class="article-shell">
       <header class="article-header">
         <a class="article-back-home" href="/" aria-label="返回首页"><span aria-hidden="true">←</span> 首页</a>

@@ -31,6 +31,7 @@ class DesignDemo extends HTMLElement {
   #activation;
 
   connectedCallback() {
+    if (!this.hasAttribute("data-module")) return;
     if (observer) observer.observe(this);
     else void this.activate();
   }
