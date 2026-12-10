@@ -4,7 +4,7 @@ description: 从 Apple Music 与 Netflix 品牌名理解负字距
 author: 黄国政
 date: 2026-12-10
 slug: negative-letter-spacing
-cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/negative-letter-spacing.webp"
+cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/12-10-negative-letter-spacing.webp"
 tags:
   - 网页设计
   - 排版
