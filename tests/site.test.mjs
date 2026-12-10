@@ -382,10 +382,9 @@ test("移动端 notice、宽表格和文章翻页卡片不会破坏版面", asyn
   const fixture = await readFixture("markdown/legacy-features.md");
   const writing = renderMarkdown(fixture).html;
 
-  assert.match(writing, /<fieldset class="notice-box notice-content">[\s\S]*?<div class="table-scroll">/);
+  assert.match(writing, /<fieldset class="notice-box notice-content"><legend>测试提示<\/legend>[\s\S]*?<div class="table-scroll">/);
   assert.match(css, /\.table-scroll \{[\s\S]*?overflow-x: auto;[\s\S]*?max-width: 100%;/);
-  assert.match(css, /\.notice-box \{[\s\S]*?min-inline-size: 0;[\s\S]*?max-width: 100%;/);
-  assert.match(css, /\.prose \.notice-box > legend \{[^}]*float: left;/);
+  assert.match(css, /\.notice-box \{[^}]*min-inline-size: 0;[^}]*max-width: min\(100%, 54rem\);/);
   assert.match(css, /\.notice-body \{[\s\S]*?min-width: 0;/);
   assert.match(css, /\.article-pagination-item \{[\s\S]*?background: var\(--paper-surface\), var\(--background-100\);/);
   assert.match(css, /a\.article-pagination-item:hover \{[\s\S]*?background: var\(--paper-surface\), #f5f5f5;/);
