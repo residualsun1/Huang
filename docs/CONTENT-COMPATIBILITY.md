@@ -10,7 +10,7 @@
 | 1 | 基础 Markdown、代码围栏、链接、图片 | 本地渲染并转义不安全内容；代码按语言高亮、可复制、可横向滚动 | 已支持 |
 | 2 | GFM 表格、删除线、任务列表 | 转为语义化表格、`del` 和只读复选框 | 已支持 |
 | 3 | 脚注、引用式链接 | 生成编号、回链和文末脚注区 | 已支持 |
-| 4 | Hugo `notice` 短代码 | 转为新站自己的提示框组件 | 已支持 |
+| 4 | Callout 提示框（`> [!NOTE]` 等） | 转为站点提示框组件（旧 Hugo `notice` 短代码已迁移移除） | 已支持 |
 | 5 | Hugo `imgloop` 短代码 | 转为无 JavaScript 的横向滚动图片集 | 已支持 |
 | 6 | 安全的文章内 HTML | 支持 `details`、`summary`、`kbd`、`mark`、`br`；`center` 转为 CSS 类 | 已支持 |
 | 7 | 数学公式 | 检测到公式时按需加载 KaTeX 0.18.1 与官方 auto-render 扩展 | 已支持 |
@@ -205,15 +205,19 @@ print("Hello")
 
 ### 提示框
 
-旧文章可继续使用 Hugo 写法：
+使用 Markdown Callout 引用语法（旧 Hugo `{{% notice %}}` 短代码已移除）：
 
 ```md
-{{% notice warning "注意" %}}
-提示框中的正文仍可使用 Markdown。
-{{% /notice %}}
+> [!WARNING] 注意
+> 提示框中的正文仍可使用 Markdown。
 ```
 
-类型支持 `content`、`info`、`warning`、`success`、`danger`。
+类型映射：
+- `NOTE` / `INFO`：白底黑框（`notice-info`）
+- `QUOTE` / `CONTENT`：灰底（`notice-content`）
+- `WARNING`：浅黄底橙框（`notice-warning`）
+- `TIP` / `SUCCESS`：浅绿底绿框（`notice-success`）
+- `CAUTION` / `DANGER`：浅红底红框（`notice-danger`）
 
 ### 图片集
 

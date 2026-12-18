@@ -6,7 +6,7 @@ import test from "node:test";
 import { detailPage } from "../scripts/build.mjs";
 import { homePage } from "../scripts/homepage.mjs";
 import { createBuildQueue } from "../scripts/build-queue.mjs";
-import { normalizeList, parseFrontmatter } from "../scripts/frontmatter.mjs";
+import { deriveDescription, normalizeList, parseFrontmatter } from "../scripts/frontmatter.mjs";
 import { hasAudio, hasMath, hasMetingAudio, renderMarkdown } from "../scripts/markdown.mjs";
 
 const root = new URL("../dist/client/", import.meta.url);
@@ -595,6 +595,36 @@ test("普通段落与引用保留 Markdown 行末双空格换行", () => {
   const quote = renderMarkdown("> **规划(Reasoning)**：第一行。  \n> **反应(Acting & Observing)**：第二行。").html;
   assert.match(paragraph, /第一行。<br>第二行。/);
   assert.match(quote, /<blockquote><p><strong>规划\(Reasoning\)<\/strong>：第一行。<br><strong>反应\(Acting &amp; Observing\)<\/strong>：第二行。<\/p><\/blockquote>/);
+});
+
+test("Callout 引用语法按类型映射为五种提示框并移除旧 notice 短代码", () => {
+  const cases = [
+    ["> [!NOTE] Additional Details\n> 正文内容。", "notice-info", "Additional Details"],
+    ["> [!INFO] 补充\n> 正文内容。", "notice-info", "补充"],
+    ["> [!QUOTE] 按语\n> 正文内容。", "notice-content", "按语"],
+    ["> [!CONTENT] 按语\n> 正文内容。", "notice-content", "按语"],
+    ["> [!WARNING] 声明\n> 正文内容。", "notice-warning", "声明"],
+    ["> [!TIP] 补充\n> 正文内容。", "notice-success", "补充"],
+    ["> [!SUCCESS] 成功\n> 正文内容。", "notice-success", "成功"],
+    ["> [!CAUTION] 风险\n> 正文内容。", "notice-danger", "风险"],
+    ["> [!DANGER]\n> 默认标题。", "notice-danger", "警告"],
+  ];
+
+  for (const [markdown, expectedClass, expectedTitle] of cases) {
+    const { html, warnings } = renderMarkdown(markdown);
+    assert.equal(warnings.length, 0);
+    assert.match(html, new RegExp(`<fieldset class="notice-box ${expectedClass}"><legend>${expectedTitle}<\\/legend><div class="notice-body"><p>`));
+  }
+
+  const nested = renderMarkdown("> [!QUOTE] 按语\n> 引导说明\n>\n> > 嵌套引用").html;
+  assert.match(nested, /<fieldset class="notice-box notice-content"><legend>按语<\/legend><div class="notice-body"><p>引导说明<\/p>\s*<blockquote><p>嵌套引用<\/p><\/blockquote><\/div><\/fieldset>/);
+
+  const legacyWarnings = [];
+  const legacy = renderMarkdown('{{% notice warning "旧写法" %}}正文{{% /notice %}}', { warnings: legacyWarnings }).html;
+  assert.doesNotMatch(legacy, /class="notice-box/);
+  assert.ok(legacyWarnings.length > 0);
+
+  assert.equal(deriveDescription("> [!QUOTE] 按语\n>\n> 这是提示框里的正文摘要。"), "这是提示框里的正文摘要。");
 });
 
 test("数学公式按需加载当前 KaTeX 自动渲染资源", async () => {

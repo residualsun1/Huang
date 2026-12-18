@@ -28,11 +28,10 @@ pinned: true
 6. UU 加速器（可选）
 7. 支付宝（必需）
 
-{{% notice warning "注意" %}}
-1. 以下经验主要参考了小红书用户经验帖子的分享，经个人实践后整理形成。
-2. 以下所有步骤都建议在开启 VPN 走代理的环境下进行。
-3. 通过礼品卡充值 ChatGPT Plus 是当下的可行方式，但也可能在未来发生变化，并非最稳定的方式。事实上，只有我们自己的国产大模型做好了，才能从根本上摆脱绞尽脑汁获取海外大模型的现状。
-{{% /notice %}}
+> [!WARNING] 注意
+> 1. 以下经验主要参考了小红书用户经验帖子的分享，经个人实践后整理形成。
+> 2. 以下所有步骤都建议在开启 VPN 走代理的环境下进行。
+> 3. 通过礼品卡充值 ChatGPT Plus 是当下的可行方式，但也可能在未来发生变化，并非最稳定的方式。事实上，只有我们自己的国产大模型做好了，才能从根本上摆脱绞尽脑汁获取海外大模型的现状。
 
 ## 一、获取美区 Apple ID
 
@@ -149,15 +148,12 @@ pinned: true
 
 ---
 
-{{% notice info "2026-06-27 二编" %}}
-
-2026 年 6 月 27 日，我再次在 ChatGPT 移动端中订阅 ChatGPT Plus，这一次购买成功，回到 PC 端的 Codex，登录相应账号即可正常使用。
-
-![ChatGPT 移动端](https://cdn.jsdelivr.net/gh/residualsun1/blog-static/project/2026/06/06-23-21.png)
-
-![Codex PC 端](https://cdn.jsdelivr.net/gh/residualsun1/blog-static/project/2026/06/06-23-22.png)
-
-{{% /notice %}}
+> [!NOTE] 2026-06-27 二编
+> 2026 年 6 月 27 日，我再次在 ChatGPT 移动端中订阅 ChatGPT Plus，这一次购买成功，回到 PC 端的 Codex，登录相应账号即可正常使用。
+>
+> ![ChatGPT 移动端](https://cdn.jsdelivr.net/gh/residualsun1/blog-static/project/2026/06/06-23-21.png)
+>
+> ![Codex PC 端](https://cdn.jsdelivr.net/gh/residualsun1/blog-static/project/2026/06/06-23-22.png)
 
 ## 三、续费订阅
 
@@ -171,13 +167,10 @@ pinned: true
 4. 购买礼品卡时，可以将支付宝定位切换为旧金山再买（我一直是这么定位）
 5. 尽量不要在美区和国区 App Store 账号中来回切换
 
-{{% notice info "补充" %}}
-
-礼品卡界面有时候会变化，一时找不到可以再耐心找找，或者直接上社交平台检索是否有人提供解决方案。此次续费我便发现礼品卡界面不在「惠出境」页面内，而是就位于切换定位的界面之中。
-
-![](https://cdn.jsdelivr.net/gh/residualsun1/blog-static/project/2026/07/07-23-1.jpg)
-
-{{% /notice %}}
+> [!NOTE] 补充
+> 礼品卡界面有时候会变化，一时找不到可以再耐心找找，或者直接上社交平台检索是否有人提供解决方案。此次续费我便发现礼品卡界面不在「惠出境」页面内，而是就位于切换定位的界面之中。
+>
+> ![](https://cdn.jsdelivr.net/gh/residualsun1/blog-static/project/2026/07/07-23-1.jpg)
 
 ## 四、感想
 

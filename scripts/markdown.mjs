@@ -459,6 +459,31 @@ function joinParagraphLines(lines) {
   }).join("");
 }
 
+const calloutTypes = {
+  note: { variant: "info", defaultTitle: "提示" },
+  info: { variant: "info", defaultTitle: "提示" },
+  quote: { variant: "content", defaultTitle: "提示" },
+  content: { variant: "content", defaultTitle: "提示" },
+  warning: { variant: "warning", defaultTitle: "注意" },
+  tip: { variant: "success", defaultTitle: "提示" },
+  success: { variant: "success", defaultTitle: "提示" },
+  caution: { variant: "danger", defaultTitle: "警告" },
+  danger: { variant: "danger", defaultTitle: "警告" },
+};
+
+function renderQuoteBlock(quoteLines, context) {
+  const firstLine = (quoteLines[0] || "").trim();
+  const callout = firstLine.match(/^\[!([a-z][\w-]*)\][+-]?(?:[ \t]+([\s\S]*))?$/i);
+  if (callout) {
+    const config = calloutTypes[callout[1].toLocaleLowerCase()] || { variant: "content", defaultTitle: "提示" };
+    const title = (callout[2] || "").trim() || config.defaultTitle;
+    const body = quoteLines.slice(1).join("\n").trim();
+    const inner = body ? renderMarkdown(body, { ...context, appendFootnotes: false }).html : "";
+    return `<fieldset class="notice-box notice-${config.variant}"><legend>${escapeHtml(title)}</legend><div class="notice-body">${inner}</div></fieldset>`;
+  }
+  return `<blockquote>${renderMarkdown(quoteLines.join("\n"), { ...context, appendFootnotes: false }).html}</blockquote>`;
+}
+
 function renderList(lines, inlineMarkdown, context) {
   const stack = [];
   let html = "";
@@ -488,7 +513,7 @@ function renderList(lines, inlineMarkdown, context) {
         index += 1;
       }
       index -= 1;
-      html += `<blockquote>${renderMarkdown(quoteLines.join("\n"), { ...context, appendFootnotes: false }).html}</blockquote>`;
+      html += renderQuoteBlock(quoteLines, context);
       continue;
     }
 
@@ -533,23 +558,27 @@ function renderList(lines, inlineMarkdown, context) {
 
 function renderShortcodes(markdown, context) {
   const blocks = [];
-  const literalAudioShortcodes = [];
+  const literalShortcodes = [];
   const store = (html) => {
     const token = `@@HUGO_BLOCK_${blocks.length}@@`;
     blocks.push(html);
     return `\n${token}\n`;
   };
+  const isInsideCode = (fullSource, offset) => {
+    const beforeMatch = fullSource.slice(0, offset);
+    const insideFence = ((beforeMatch.match(/^\s*```/gm) || []).length % 2) === 1;
+    const currentLine = beforeMatch.slice(beforeMatch.lastIndexOf("\n") + 1);
+    const insideInlineCode = ((currentLine.match(/(?<!\\)`/g) || []).length % 2) === 1;
+    return insideFence || insideInlineCode;
+  };
+  const preserveLiteral = (shortcode) => {
+    const token = `@@LITERAL_SHORTCODE_${literalShortcodes.length}@@`;
+    literalShortcodes.push(shortcode);
+    return token;
+  };
 
-  let source = markdown.replace(
-    /\{\{%\s*notice\s+([^\s%}]+)(?:\s+["']([^"']*)["'])?\s*%\}\}([\s\S]*?)\{\{%\s*\/notice\s*%\}\}/gi,
-    (_, type, title, body) => {
-      const allowedType = /^(?:content|info|warning|success|danger)$/.test(type) ? type : "content";
-      const inner = renderMarkdown(body.trim(), { ...context, appendFootnotes: false }).html;
-      return store(`<fieldset class="notice-box notice-${allowedType}"><legend>${escapeHtml(title || "提示")}</legend><div class="notice-body">${inner}</div></fieldset>`);
-    },
-  );
-
-  source = source.replace(/\{\{<\s*imgloop\s+["']([^"']+)["']\s*>\}\}/gi, (_, value) => {
+  let source = markdown.replace(/\{\{<\s*imgloop\s+["']([^"']+)["']\s*>\}\}/gi, (shortcode, value, offset, fullSource) => {
+    if (isInsideCode(fullSource, offset)) return preserveLiteral(shortcode);
     const images = value.split(",").map((url) => url.trim()).filter(Boolean);
     const items = images.map((url, index) => {
       const src = safeUrl(url, { image: true });
@@ -559,15 +588,7 @@ function renderShortcodes(markdown, context) {
   });
 
   source = source.replace(/\{\{<\s*audio\b([^}\n]*)>\}\}/gi, (shortcode, rawAttributes, offset, fullSource) => {
-    const beforeMatch = fullSource.slice(0, offset);
-    const insideFence = ((beforeMatch.match(/^\s*```/gm) || []).length % 2) === 1;
-    const currentLine = beforeMatch.slice(beforeMatch.lastIndexOf("\n") + 1);
-    const insideInlineCode = ((currentLine.match(/(?<!\\)`/g) || []).length % 2) === 1;
-    if (insideFence || insideInlineCode) {
-      const token = `@@LITERAL_AUDIO_SHORTCODE_${literalAudioShortcodes.length}@@`;
-      literalAudioShortcodes.push(shortcode);
-      return token;
-    }
+    if (isInsideCode(fullSource, offset)) return preserveLiteral(shortcode);
 
     const attributes = parseShortcodeAttributes(rawAttributes);
     const meting = metingConfigFromAttributes(attributes);
@@ -600,24 +621,30 @@ function renderShortcodes(markdown, context) {
     </figure>`);
   });
 
-  source = source.replace(/\{\{[<%][\s\S]*?[>%]\}\}/g, (shortcode) => {
+  source = source.replace(/\{\{[<%][\s\S]*?[>%]\}\}/g, (shortcode, offset, fullSource) => {
+    if (isInsideCode(fullSource, offset)) return preserveLiteral(shortcode);
     context.warnings?.push(`尚未兼容的 Hugo 短代码：${shortcode.replace(/\s+/g, " ")}`);
     return store(`<aside class="unsupported-format"><strong>未兼容格式</strong><code>${escapeHtml(shortcode)}</code></aside>`);
   });
 
-  source = source.replace(/@@LITERAL_AUDIO_SHORTCODE_(\d+)@@/g, (_, index) => literalAudioShortcodes[Number(index)]);
+  source = source.replace(/@@LITERAL_SHORTCODE_(\d+)@@/g, (_, index) => literalShortcodes[Number(index)]);
 
   return { source, blocks };
 }
 
 export function renderMarkdown(markdown, options = {}) {
+  const extracted = extractDefinitions(String(markdown).replace(/<!--([\s\S]*?)-->/g, ""));
+  const references = options.references
+    ? new Map([...options.references, ...extracted.references])
+    : extracted.references;
+  const footnoteOrder = options.footnoteOrder || [];
   const context = {
     warnings: options.warnings || [],
     appendFootnotes: options.appendFootnotes !== false,
+    references,
+    footnoteOrder,
   };
-  const extracted = extractDefinitions(String(markdown).replace(/<!--([\s\S]*?)-->/g, ""));
-  const footnoteOrder = [];
-  const inlineMarkdown = createInlineRenderer({ references: extracted.references, footnoteOrder });
+  const inlineMarkdown = createInlineRenderer({ references, footnoteOrder });
   const shortcodeResult = renderShortcodes(extracted.markdown, context);
   const lines = shortcodeResult.source.split("\n");
   const html = [];
@@ -805,7 +832,7 @@ export function renderMarkdown(markdown, options = {}) {
         index += 1;
       }
       index -= 1;
-      html.push(`<blockquote>${renderMarkdown(quoteLines.join("\n"), { ...context, appendFootnotes: false }).html}</blockquote>`);
+      html.push(renderQuoteBlock(quoteLines, context));
       continue;
     }
 

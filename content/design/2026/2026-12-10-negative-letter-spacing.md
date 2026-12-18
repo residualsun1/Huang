@@ -32,11 +32,8 @@ tags:
 
 <design-demo type="letter-spacing-scale" text="Apple Music"></design-demo>
 
-{{% notice info "补充说明" %}}
-
-演示里的 `-2%` 对应 CSS 长度 `-0.02em`。所以字号为 `48px` 时，每个字符的字距调整量为 `-0.96px`。可以从默认值和 `-2%` 这一轻微收紧的档位开始比较。
-
-{{% /notice %}}
+> [!NOTE] 补充说明
+> 演示里的 `-2%` 对应 CSS 长度 `-0.02em`。所以字号为 `48px` 时，每个字符的字距调整量为 `-0.96px`。可以从默认值和 `-2%` 这一轻微收紧的档位开始比较。
 
 ## 使用场景
 
@@ -66,15 +63,12 @@ tags:
 
 ![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-netflix.webp)
 
-{{% notice info "补充" %}}
-
-本网站的 CSS 设置同样遵循这一原理。
-
-详情页主标题 `.detail-editorial` `.article-header h1` 用的是负字距 `letter-spacing: -0.035em`；
-
-而渲染 `01 / PROJECT`、`02 / WRITING` 这类 `12px` 全大写英文小标签的 .`section-kicker`，用的反而是正字距 `letter-spacing: 0.08em`。
-
-{{% /notice %}}
+> [!NOTE] 补充
+> 本网站的 CSS 设置同样遵循这一原理。
+>
+> 详情页主标题 `.detail-editorial` `.article-header h1` 用的是负字距 `letter-spacing: -0.035em`；
+>
+> 而渲染 `01 / PROJECT`、`02 / WRITING` 这类 `12px` 全大写英文小标签的 .`section-kicker`，用的反而是正字距 `letter-spacing: 0.08em`。
 
 汉字时高填充率的方块字，本身几乎没有拉丁字母般天然的斜边和凹凸余量，因而在相同负百分比的情况下，中文会比英文更早出现拥挤感。
 

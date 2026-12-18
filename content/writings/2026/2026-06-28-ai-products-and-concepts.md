@@ -15,17 +15,16 @@ description: "我们每天都在使用 AI，但我们似乎很少区分过各式
 
 <!--more-->
 
-{{% notice content "按语" %}}
-今天在「程序员鱼皮」的公众号看到了一篇[文章](https://mp.weixin.qq.com/s/aCFXu9pNBQQ1t0v8U5BdsA)，里面介绍如何通过 CC Switch 在 Claude Code 中使用订阅门槛低且可「量大管饱」的 Deepseek。翻到评论区，有人问「这样做还有什么意义？claudecode到底指的是什么，大模型还是IDE」。这很快也成为了我的困惑，而该评论下的几则回复则让我感到好像被回应明白了，可随即对 AI 产品与概念更感模糊。
-
-> 一个cli工具，不是大模型
-
-> 智能体，里面塞啥大模型都可以
-
-> claude code严格意义上讲指的是一个harness，可以理解为大模型（LLM）的调度器，harness+LLM=agent（智能体）。正常来说，Claude code这个harness配合自家的Claude大模型比如opus4.8，发挥的作用最佳。但他家大模型由于一些原因，普通用户想要用上有门槛。但是它的Claude code harness这个模型调度器又很好，所以就衍生出了，claude code harness+各类国内LLM的玩法
-
-Claude Code 是 Harness？那 Claude 是什么？哪些是产品，哪些是大模型，哪些又是 Agent……我以为我了解 AI，其实很多内容都很陌生，遂决定搜集资料写作此博文。
-{{% /notice %}}
+> [!QUOTE] 按语
+> 今天在「程序员鱼皮」的公众号看到了一篇[文章](https://mp.weixin.qq.com/s/aCFXu9pNBQQ1t0v8U5BdsA)，里面介绍如何通过 CC Switch 在 Claude Code 中使用订阅门槛低且可「量大管饱」的 Deepseek。翻到评论区，有人问「这样做还有什么意义？claudecode到底指的是什么，大模型还是IDE」。这很快也成为了我的困惑，而该评论下的几则回复则让我感到好像被回应明白了，可随即对 AI 产品与概念更感模糊。
+>
+> > 一个cli工具，不是大模型
+>
+> > 智能体，里面塞啥大模型都可以
+>
+> > claude code严格意义上讲指的是一个harness，可以理解为大模型（LLM）的调度器，harness+LLM=agent（智能体）。正常来说，Claude code这个harness配合自家的Claude大模型比如opus4.8，发挥的作用最佳。但他家大模型由于一些原因，普通用户想要用上有门槛。但是它的Claude code harness这个模型调度器又很好，所以就衍生出了，claude code harness+各类国内LLM的玩法
+>
+> Claude Code 是 Harness？那 Claude 是什么？哪些是产品，哪些是大模型，哪些又是 Agent……我以为我了解 AI，其实很多内容都很陌生，遂决定搜集资料写作此博文。
 
 ## 一、前言
 
@@ -113,17 +112,14 @@ CLI、TUI 和 IDE 则多为开发者使用。[^1]
 | Antigravity | Agent Harness                                      |
 | Antigravity |  IDE Desktop 桌面应用                                  |
 
-{{% notice info "补充" %}}
-
-从产品的目标用户出发，可以这样区分：
-
-| 目标用户 | 使用场景 | 产品  |
-|:--------|:-------|:------|
-| 普通用户 | 聊天、问答、创作 | Claude (Web, Deskpot, App) <br/>ChatGPT (Web, Deskpot, App) <br/>Gemini (Web, Desktop, App)  |
-| 开发者 | 编程、自动化、工具链 | Codex (Desktop, CLI) <br/>Claude Code Gemini (CLI), Antigravity, Antigravity IDE  |
-| 企业 / API 使用方 | 将大模型集成到自己的产品中 | OpenAI API <br/>Anthropic API <br/>Google AI Studio  |
-
-{{% /notice %}}
+> [!NOTE] 补充
+> 从产品的目标用户出发，可以这样区分：
+>
+> | 目标用户 | 使用场景 | 产品  |
+> |:--------|:-------|:------|
+> | 普通用户 | 聊天、问答、创作 | Claude (Web, Deskpot, App) <br/>ChatGPT (Web, Deskpot, App) <br/>Gemini (Web, Desktop, App)  |
+> | 开发者 | 编程、自动化、工具链 | Codex (Desktop, CLI) <br/>Claude Code Gemini (CLI), Antigravity, Antigravity IDE  |
+> | 企业 / API 使用方 | 将大模型集成到自己的产品中 | OpenAI API <br/>Anthropic API <br/>Google AI Studio  |
 
 ## 三、大模型（LLM）
 
