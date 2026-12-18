@@ -8,6 +8,7 @@ cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/12-1
 tags:
   - 海外支付
   - 订阅
+pinned: true
 ---
 
 这段时间，Apple 开始收紧第三方美区礼品卡的管控，Pockyt 上的礼品卡全部显示缺货，过去记录的[支付方式](https://guozheng.dev/writings/appstore-chatgpt-plus/)也失去了效力。为解决这一问题，我在 𝕏 上看了好一些攻略，最终总结出 **Apple 美区礼品卡官网 + 访客身份 + 招商银行万事达借记卡**的购买方案。
