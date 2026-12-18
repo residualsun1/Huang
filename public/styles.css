@@ -899,15 +899,16 @@ a { color: inherit; }
   padding-left: 1.5em;
 }
 
-.prose li { margin: 0.45em 0; padding-left: 0.15em; }
+.prose li,
+.prose li > ul,
+.prose li > ol { margin: 0.2em 0; }
+
+.prose li { padding-left: 0.15em; }
 .prose li::marker { color: var(--gray-700); }
 
 /* 多级列表：子层级缩进并使用不同项目符号，层级关系更容易辨认。 */
 .prose li > ul,
-.prose li > ol {
-  margin: 0.45em 0 0.3em;
-  padding-left: 1.55em;
-}
+.prose li > ol { padding-left: 1.55em; }
 
 .prose ul ul { list-style-type: circle; }
 .prose ul ul ul { list-style-type: square; }
@@ -1295,7 +1296,6 @@ a { color: inherit; }
 }
 
 .prose .notice-body > :is(p, ul, ol) { margin-bottom: 0.85em; }
-.prose .notice-body li { margin-block: 0.25em; }
 .prose .notice-body > :last-child { margin-bottom: 0; }
 .prose .notice-body > :is(ul, ol):first-child > li:first-child { margin-top: 0; }
 .prose .notice-body > :is(ul, ol):last-child > li:last-child { margin-bottom: 0; }
@@ -1400,6 +1400,7 @@ a { color: inherit; }
 
 .footnotes li {
   position: relative;
+  margin: 0.45em 0;
   padding-left: 34px;
 }
 
