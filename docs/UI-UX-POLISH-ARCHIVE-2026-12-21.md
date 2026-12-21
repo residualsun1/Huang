@@ -16,7 +16,8 @@
   - 给 `.entry-image::after` 增加极淡内描边 `box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06)`，解决浅色/白底封面与页面背景融成一片的问题；
   - 在 `@media (hover: hover)` 下，悬停卡片时图片缓慢缩放至 `scale(1.018)`（避开已有漂移动画的 `.entry-cover--animated`），标题显现细下划线；
   - 在 `@media (prefers-reduced-motion: reduce)` 下自动关闭缩放动画。
-- **如何单独回退**：删除 `public/homepage.css` 中 `/* M1:` 注释块（`.entry-image::after` 及紧随其后的 `@media (hover: hover)` 与 `@media (prefers-reduced-motion: reduce)` 规则），并同步移除 `tests/site.test.mjs` 中对应 M1 的 2 行断言。
+  - **移动端精选区统一全出血（`/* M1-mobile:`）**：在 `≤ 767px` 下，`.entry--lead` 头条也取消左右留白和圆角（`padding: 0 0 28px`、`border-radius: 0`），底部增加分隔线，文字区保留左右 `16px` 边距并居中排版；同时关闭 `.spotlight .entry-image::after` 的内描边（桌面端与移动端 `1:1` 归档缩略图仍保留）。
+- **如何单独回退**：删除 `public/homepage.css` 中 `/* M1:` 与 `/* M1-mobile:` 注释块（并将移动端 `.spotlight` / `.entry--lead` 恢复为 `margin: 12px 0 24px` 与 `padding: 8px 12px 28px`），并同步移除 `tests/site.test.mjs` 中对应 M1 的 2 行断言。
 
 ---
 
