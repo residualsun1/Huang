@@ -438,12 +438,10 @@ h2 {
     display: block;
     margin: 0 0 24px;
   }
-  /* M1-mobile: 移动端精选区头条与小图统一全出血（Full-bleed），靠排版区分层级 */
+  /* M1-mobile: 移动端精选区头条与小图统一全出血（Full-bleed），靠排版与留白区分层级 */
   .entry--lead {
     gap: 24px;
-    padding: 0 0 28px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--line);
+    padding: 0 0 36px;
   }
   .entry--lead .entry-image {
     border-radius: 0;
@@ -521,9 +519,7 @@ h2 {
     padding: 0;
   }
   .spotlight > .entry--small:not(:last-child) {
-    padding-bottom: 24px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--line);
+    padding-bottom: 32px;
   }
   .spotlight > .entry--small .entry-image {
     border-radius: 0;
