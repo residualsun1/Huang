@@ -474,7 +474,6 @@ h2 {
   }
   .spotlight > .entry--small .entry-image {
     border-radius: 0;
-    aspect-ratio: 16 / 9;
   }
   .spotlight > .entry--small .entry-text {
     margin: 16px 16px 0;

@@ -4,7 +4,7 @@ description: 「Apple 美区礼品卡官网 + 访客身份 + 招商银行万事�
 author: 黄国政
 date: 2026-12-14
 slug: platinum-debit-buy-apple-gift-cards
-cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/12-14-debit.webp"
+cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/12-14-debit-2.webp"
 tags:
   - 海外支付
   - 订阅
