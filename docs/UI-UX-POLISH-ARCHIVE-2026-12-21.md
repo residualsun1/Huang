@@ -70,7 +70,9 @@
   - 悬停或键盘聚焦标题时淡入 `#` 按钮，点击复制带 `#id` 的章节链接并短暂显示 `✓`。
 - **M5-c（文章页顶部 `1.5px` 极细阅读进度线）**：`public/reader-enhancements.js`（`// M5-c:`）+ `public/styles.css`（`/* M5-c:`）
   - 视口顶部 `1.5px` 深灰进度线，使用 `requestAnimationFrame` + `transform: scaleX(...)` 驱动，不触发页面重排。
-- **如何单独回退**：三个子项彼此独立，只需按注释标记（`M5-a`、`M5-b`、`M5-c`）分别删除对应代码块即可。如果同时回退 M3、M5-b 和 M5-c，可连同 `public/reader-enhancements.js` 及 `scripts/template.mjs` 中该 `<script>` 引用一起移除。
+- **M5-d（头部 `Residualsun` 字标负字距微调）**：`public/site-chrome.css`（`.rs-brand`）
+  - 桌面端字标从正字距 `0.015em` 收紧至 `-0.018em`，移动端（`≤ 767px`）设为 `-0.01em`，增强 `Libre Baskerville` 400 常规衬线报头的凝聚力且避免衬线脚粘连。
+- **如何单独回退**：四个子项彼此独立，只需按注释标记（`M5-a`、`M5-b`、`M5-c`）或恢复 `.rs-brand` 的 `letter-spacing: 0.015em` 分别撤回即可。如果同时回退 M3、M5-b 和 M5-c，可连同 `public/reader-enhancements.js` 及 `scripts/template.mjs` 中该 `<script>` 引用一起移除。
 
 ---
 
@@ -79,7 +81,7 @@
 如果想把本次 5 项升级全部撤回到改动前的状态，可在项目根目录执行：
 
 ```powershell
-git checkout c9481e6 -- public/homepage.css public/styles.css public/reader.css public/toc.js scripts/template.mjs tests/site.test.mjs README.md
+git checkout c9481e6 -- public/homepage.css public/styles.css public/reader.css public/site-chrome.css public/toc.js scripts/template.mjs tests/site.test.mjs README.md
 Remove-Item public/reader-enhancements.js, docs/UI-UX-POLISH-ARCHIVE-2026-12-21.md
 npm test
 ```
