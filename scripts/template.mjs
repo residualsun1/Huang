@@ -232,7 +232,8 @@ export function detailPage(entry, previousEntry, nextEntry) {
     </main>
     ${siteFooter()}
     <script defer src="${assetUrl("/code-blocks.js")}"></script>
-    <script defer src="${assetUrl("/toc.js")}"></script>`,
+    <script defer src="${assetUrl("/toc.js")}"></script>
+    <script defer src="${assetUrl("/reader-enhancements.js")}"></script>`,
   });
 }
 

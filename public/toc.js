@@ -4,6 +4,10 @@ const toc = document.querySelector(".article-toc");
 if (toc) {
   const disclosure = toc.querySelector("details");
   const list = toc.querySelector("ol");
+  // M4: 窄屏（非 sticky 侧栏）默认折叠目录，桌面端保持展开。
+  if (disclosure && getComputedStyle(toc).position !== "sticky") {
+    disclosure.open = false;
+  }
   const items = [...toc.querySelectorAll('a[href^="#"]')]
     .map((link) => {
       const id = decodeURIComponent(link.hash.slice(1));

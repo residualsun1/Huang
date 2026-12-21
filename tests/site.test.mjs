@@ -864,3 +864,35 @@ test("通用 Markdown 扩展可独立渲染", () => {
   assert.match(html, /class="footnotes"/);
   assert.match(html, /href="https:\/\/example.com"/);
 });
+
+test("UI/UX 细化模块（M1-M5）样式、脚本与移动端可折叠目录均已生效", async () => {
+  const [homepageCss, stylesCss, readerCss, tocScript, readerScript] = await Promise.all([
+    readFile(new URL("homepage.css", root), "utf8"),
+    readFile(new URL("styles.css", root), "utf8"),
+    readFile(new URL("reader.css", root), "utf8"),
+    readFile(new URL("toc.js", root), "utf8"),
+    readFile(new URL("reader-enhancements.js", root), "utf8"),
+  ]);
+  const detail = detailPage(fixtureEntry(groupDefinitions[1], { body: "## 第一节\n\n正文内容。" }));
+
+  // M1: 首页内描边与克制悬停微交互
+  assert.match(homepageCss, /\.entry-image::after \{[\s\S]*?box-shadow: inset 0 0 0 1px rgba\(0, 0, 0, 0\.06\)/);
+  assert.match(homepageCss, /@media \(hover: hover\) \{[\s\S]*?transform: scale\(1\.018\)/);
+  // M5-a: 桌面端纯文字归档卡片视觉区分
+  assert.match(homepageCss, /\.entry--archive\.entry--text-only \{[\s\S]*?background: #fafafa;/);
+  // M2: 提示框低饱和出版物色板与圆角
+  assert.match(stylesCss, /\.prose \.notice-box \{[\s\S]*?--notice-accent: #4a4642;[\s\S]*?border-radius: var\(--radius-sm\);/);
+  assert.match(stylesCss, /\.prose \.notice-warning \{[\s\S]*?--notice-accent: #8a5a14;/);
+  // M3 & M5-b/c: 图片放大、标题锚点与顶部阅读进度线
+  assert.match(detail, /src="\/reader-enhancements\.js(?:\?v=[0-9a-f]{12})?"/);
+  assert.match(stylesCss, /\.image-lightbox::backdrop \{/);
+  assert.match(stylesCss, /\.heading-anchor \{/);
+  assert.match(stylesCss, /\.reading-progress-bar \{/);
+  assert.match(readerScript, /dialog\.showModal\(\)/);
+  assert.match(readerScript, /heading-anchor/);
+  assert.match(readerScript, /reading-progress-bar/);
+  // M4: 移动端保留可折叠目录且由 toc.js 在窄屏默认收起
+  assert.doesNotMatch(readerCss, /\.detail-editorial \.article-toc \{ display: none; \}/);
+  assert.match(readerCss, /\.detail-editorial \.article-toc \{[\s\S]*?display: block;/);
+  assert.match(tocScript, /getComputedStyle\(toc\)\.position !== "sticky"[\s\S]*?disclosure\.open = false/);
+});

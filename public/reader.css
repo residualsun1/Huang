@@ -45,7 +45,21 @@
 .article-back-home:hover { color: var(--rs-ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
   .article-back-home { margin-bottom: clamp(28px, 6svh, 48px); }
-  .detail-editorial .article-toc { display: none; }
+  /* M4: 移动端保留可折叠目录，默认由 toc.js 收起 */
+  .detail-editorial .article-toc {
+    display: block;
+    margin: 20px 0 0;
+    padding: 10px 14px;
+    border: 1px solid #e6e6e6;
+    border-radius: 6px;
+    background: #fafafa;
+  }
+  .detail-editorial .article-toc details[open] > summary {
+    margin-bottom: 10px;
+  }
+  .detail-editorial .article-toc ol {
+    max-height: min(44svh, 300px);
+  }
   .detail-editorial .article-header {
     padding-bottom: 24px;
     border-bottom-color: #e2e2e2;
