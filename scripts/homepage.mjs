@@ -77,9 +77,8 @@ function entryCard(entry, variant = "archive") {
 
 export function homePage(collections) {
   const entries = homepageEntries(collections);
-  const articles = entries.filter((entry) => entry.image && entry.kind !== "设计");
-  const writings = articles.filter((entry) => entry.kind === "写作");
-  const lead = writings.find((entry) => entry.pinned) ?? writings[0] ?? articles[0];
+  const articles = entries.filter((entry) => entry.image);
+  const lead = articles[0];
   const spotlights = articles.filter((entry) => entry !== lead).slice(0, 4);
   const tags = [...new Set(entries.flatMap((entry) => entry.tags))].sort((a, b) => a.localeCompare(b, "zh-CN"));
   const siteUrl = String(process.env.SITE_URL || process.env.CF_PAGES_URL || "https://guozheng.dev").trim().replace(/\/+$/, "");

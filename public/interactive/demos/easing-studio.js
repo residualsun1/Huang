@@ -346,7 +346,7 @@ function templateHtml(defaultPreset, defaultDuration) {
     <div class="es-card">
       <div class="es-section-head">
         <div class="es-section-title">双曲线同台赛跑<small lang="en">A / B</small></div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;max-width:100%;">
           <span class="es-muted" style="font-size:12px;">对比曲线</span>
           <div class="es-seg-group" role="group" aria-label="选择对比曲线">
             <button type="button" class="es-seg-btn" data-rival="linear" aria-pressed="true">linear</button>

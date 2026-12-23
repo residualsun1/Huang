@@ -132,10 +132,10 @@ test("编辑式首页包含完整文章、可筛选标签和无脚本阅读入�
   const nav = html.match(/<nav class="rs-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || "";
   assert.doesNotMatch(nav, />写作<|>设计<|>阅读</);
   const spotlight = html.match(/<section class="spotlight" aria-label="精选内容">([\s\S]*?)<\/section>/)?.[1] || "";
-  const eligibleCount = cards.filter(({ kind, card }) => kind !== "设计" && !card.includes("entry--text-only")).length;
+  const eligibleCount = cards.filter(({ card }) => !card.includes("entry--text-only")).length;
   assert.equal((spotlight.match(/class="entry entry--lead/g) || []).length, Math.min(1, eligibleCount));
   assert.equal((spotlight.match(/class="entry entry--small/g) || []).length, Math.min(4, Math.max(0, eligibleCount - 1)));
-  assert.doesNotMatch(spotlight, /href="\/design\/|entry--text-only/);
+  assert.doesNotMatch(spotlight, /entry--text-only/);
   assert.doesNotMatch(html, /ink-hero|training-animation|ink-animations/);
   assert.match(html, /class="profile-socials" aria-label="社交平台"/);
   assert.match(html, /href="https:\/\/x\.com\/Residualsun1\/"/);
@@ -144,20 +144,22 @@ test("编辑式首页包含完整文章、可筛选标签和无脚本阅读入�
   assert.doesNotMatch(html, /mailto:|class="hero-intro"|class="breadcrumb"/);
 });
 
-test("首页精选使用有封面的写作，优先采用置顶文章", () => {
-  const group = groupDefinitions[1];
+test("首页精选按最新时间自动将各栏目有封面文章排到大图位置", () => {
+  const designGroup = groupDefinitions[0];
+  const writingGroup = groupDefinitions[1];
   const entries = [
-    fixtureEntry(group, { href: "/writings/newer/", date: "2026-02-01", cover: "/images/newer.webp" }),
-    fixtureEntry(group, { href: "/writings/pinned/", pinned: true, cover: "/images/pinned.webp" }),
+    fixtureEntry(writingGroup, { href: "/writings/older-pinned/", date: "2026-01-10", pinned: true, cover: "/images/pinned.webp" }),
+    fixtureEntry(writingGroup, { href: "/writings/newer/", date: "2026-02-01", cover: "/images/newer.webp" }),
   ];
-  const leadCard = (items) => homePage([{ group, entries: items }])
+  const leadCard = (collections) => homePage(collections)
     .match(/<article class="entry entry--lead[^>]*>[\s\S]*?<\/article>/)?.[0] || "";
-  const lead = leadCard(entries);
-  assert.match(lead, /href="\/writings\/pinned\/"/);
+  const lead = leadCard([{ group: writingGroup, entries }]);
+  assert.match(lead, /href="\/writings\/newer\/"/);
   assert.doesNotMatch(lead, /entry-summary/);
-  assert.match(leadCard(entries.slice(0, 1)), /href="\/writings\/newer\/"/);
-  assert.match(leadCard([entries[0], { ...entries[1], cover: "" }]), /href="\/writings\/newer\/"/);
-  assert.match(leadCard([{ ...entries[1], homeDescription: "原摘要" }]), /class="entry-summary">原摘要</);
+  const designLatest = fixtureEntry(designGroup, { href: "/design/latest-motion/", date: "2026-12-23", cover: "/images/motion.webp" });
+  assert.match(leadCard([{ group: designGroup, entries: [designLatest] }, { group: writingGroup, entries }]), /href="\/design\/latest-motion\/"/);
+  assert.match(leadCard([{ group: writingGroup, entries: [{ ...entries[1], cover: "" }, entries[0]] }]), /href="\/writings\/older-pinned\/"/);
+  assert.match(leadCard([{ group: writingGroup, entries: [{ ...entries[1], homeDescription: "原摘要" }] }]), /class="entry-summary">原摘要</);
 });
 
 test("首页图片、图标、字体和筛选脚本均包含在静态构建中", async () => {
