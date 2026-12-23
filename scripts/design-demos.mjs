@@ -87,9 +87,23 @@ function renderLetterSpacingScale(attributes) {
   </design-demo>`;
 }
 
+function renderEasingStudio(attributes) {
+  if (Object.keys(attributes).some((name) => !["type", "preset", "duration"].includes(name))) return "";
+  const preset = ["linear", "ease", "ease-in", "ease-out", "ease-in-out", "apple", "map-final", "spring"].includes(attributes.preset)
+    ? attributes.preset
+    : "ease-out";
+  const duration = initialNumber(attributes.duration, 480, 120, 1000, 0);
+  const moduleUrl = assetUrl("/interactive/demos/easing-studio.js");
+
+  return `<design-demo type="easing-studio" data-preset="${preset}" data-duration="${duration}" data-module="${moduleUrl}" data-theme="light" role="region" aria-label="Easing &amp; Motion Studio">
+    <div class="es-placeholder">正在加载 Easing &amp; Motion Studio…</div>
+  </design-demo>`;
+}
+
 const demos = new Map([
   ["letter-spacing-lab", renderLetterSpacingLab],
   ["letter-spacing-scale", renderLetterSpacingScale],
+  ["easing-studio", renderEasingStudio],
 ]);
 
 export function renderDesignDemo(attributes) {

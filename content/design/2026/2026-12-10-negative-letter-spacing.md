@@ -6,8 +6,8 @@ date: 2026-12-10
 slug: negative-letter-spacing
 cover: "https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/cover/2026/12/12-10-negative-letter-spacing.webp"
 tags:
-  - 网页设计
-  - 排版
+  - 网页排版
+  - UI
 ---
 
 ![](https://cdn.jsdelivr.net/gh/residualsun1/Huang-static/images/design/2026/12/12-10-apple-music.webp)

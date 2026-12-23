@@ -1311,9 +1311,9 @@ a { color: inherit; }
 }
 
 .prose .notice-info {
-  --notice-surface: #fafaf9;
-  --notice-border: rgba(32, 32, 32, 0.34);
-  --notice-accent: #202020;
+  --notice-surface: #fff;
+  --notice-border: #000;
+  --notice-accent: #000;
 }
 
 .prose .notice-success {
