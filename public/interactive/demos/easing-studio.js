@@ -41,11 +41,11 @@ function parseEasingSpec(spec, fallbackKey = "ease-out") {
   const raw = String(spec || "").trim();
   if (raw && PRESETS[raw]) {
     const p = PRESETS[raw];
-    return { label: p.name, css: p.css, pts: [...p.pts] };
+    return { presetKey: raw, label: p.name, css: p.css, pts: [...p.pts] };
   }
   if (raw.toLowerCase() === "easeoutcubic") {
     const p = PRESETS["map-final"];
-    return { label: p.name, css: p.css, pts: [...p.pts] };
+    return { presetKey: "map-final", label: p.name, css: p.css, pts: [...p.pts] };
   }
   const parts = raw.split(",").map((n) => Number(n.trim()));
   if (parts.length === 4 && parts.every((n) => !Number.isNaN(n))) {
@@ -56,10 +56,10 @@ function parseEasingSpec(spec, fallbackKey = "ease-out") {
       Math.max(-0.3, Math.min(1.45, parts[3])),
     ];
     const formatted = `cubic-bezier(${+x1.toFixed(2)}, ${+y1.toFixed(2)}, ${+x2.toFixed(2)}, ${+y2.toFixed(2)})`;
-    return { label: formatted, css: formatted, pts: [x1, y1, x2, y2] };
+    return { presetKey: "custom", label: formatted, css: formatted, pts: [x1, y1, x2, y2] };
   }
   const fb = PRESETS[fallbackKey];
-  return { label: fb.name, css: fb.css, pts: [...fb.pts] };
+  return { presetKey: fallbackKey, label: fb.name, css: fb.css, pts: [...fb.pts] };
 }
 
 let mapRoadUid = 0;
@@ -403,9 +403,25 @@ function renderStageOverlaysHtml() {
           <div class="es-progress"><i data-role="stage-progress"></i></div>`;
 }
 
+const PRESET_OPTIONS = [
+  ["linear", "linear"],
+  ["ease", "ease"],
+  ["ease-in", "ease-in"],
+  ["ease-out", "ease-out"],
+  ["ease-in-out", "ease-in-out"],
+  ["apple", "类 iOS 抽屉"],
+  ["map-final", "easeOutCubic"],
+  ["spring", "弹性过冲"],
+  ["custom", "自定义曲线"],
+];
+
 function compareStageCardHtml(side, cfg, scene, dir, accentCss) {
   const sceneName = SCENE_NAMES[scene] || "侧边抽屉";
-  const viewBox = scene === "drawer" ? "640 95 1900 1045" : "480 85 1900 1055";
+  const viewBox = "380 85 1940 1055";
+  const easingOptions = PRESET_OPTIONS
+    .map(([key, name]) => `<option value="${key}"${cfg.easing.presetKey === key ? " selected" : ""}>${name}</option>`)
+    .join("");
+  const isCustom = cfg.easing.presetKey === "custom";
   return `<div class="es-card es-stage-col" data-cmp-side="${side}">
     <div class="es-stage-bar">
       <span class="es-compare-model"><i style="background:${accentCss}"></i><span>${escapeText(cfg.label)}</span></span>
@@ -424,6 +440,52 @@ function compareStageCardHtml(side, cfg, scene, dir, accentCss) {
     <div class="es-stage" data-cmp-stage="${side}" title="点击舞台同步重播">
       ${renderMapBackdrop(viewBox)}
       ${renderStageOverlaysHtml()}
+    </div>
+    <div class="es-cmp-controls" data-cmp-controls="${side}">
+      <div class="es-cmp-row">
+        <label class="es-cmp-field">
+          <span class="es-cmp-label">缓动</span>
+          <select class="es-cmp-select" data-cmp-easing="${side}" aria-label="${escapeText(cfg.label)} 缓动曲线">${easingOptions}</select>
+        </label>
+        <div class="es-cmp-field">
+          <span class="es-cmp-label">时长</span>
+          <input type="range" data-cmp-dur-range="${side}" min="120" max="1000" step="20" value="${Math.max(120, Math.min(1000, cfg.duration))}" aria-label="${escapeText(cfg.label)} 时长滑块">
+          <span class="es-num-wrap">
+            <input type="number" class="es-num-input" data-cmp-dur-input="${side}" min="60" max="2000" step="20" value="${cfg.duration}" aria-label="${escapeText(cfg.label)} 时长（毫秒）">
+            <span class="es-muted" style="margin-left:2px;">ms</span>
+          </span>
+        </div>
+      </div>
+      <div class="es-cmp-bezier${isCustom ? "" : " es-hidden"}" data-cmp-bezier="${side}">
+        <div class="es-coord-pill">
+          <i style="background:${accentCss}"></i>
+          <span class="es-muted" style="flex:none;">P1</span>
+          <input type="number" data-cmp-pt="${side}:0" min="0" max="1" step="0.01" value="${cfg.easing.pts[0].toFixed(2)}" aria-label="${escapeText(cfg.label)} P1 x1">
+          <span class="es-muted">,</span>
+          <input type="number" data-cmp-pt="${side}:1" min="-0.3" max="1.45" step="0.01" value="${cfg.easing.pts[1].toFixed(2)}" aria-label="${escapeText(cfg.label)} P1 y1">
+        </div>
+        <div class="es-coord-pill">
+          <i style="background:var(--es-muted)"></i>
+          <span class="es-muted" style="flex:none;">P2</span>
+          <input type="number" data-cmp-pt="${side}:2" min="0" max="1" step="0.01" value="${cfg.easing.pts[2].toFixed(2)}" aria-label="${escapeText(cfg.label)} P2 x2">
+          <span class="es-muted">,</span>
+          <input type="number" data-cmp-pt="${side}:3" min="-0.3" max="1.45" step="0.01" value="${cfg.easing.pts[3].toFixed(2)}" aria-label="${escapeText(cfg.label)} P2 y2">
+        </div>
+      </div>
+      <div class="es-cmp-row">
+        <span class="es-cmp-label">位移</span>
+        <div class="es-seg-group" role="group" aria-label="${escapeText(cfg.label)} 位移方式">
+          <button type="button" class="es-seg-btn" data-cmp-prop="${side}:slide" aria-pressed="${cfg.prop === "slide"}">实体 100%</button>
+          <button type="button" class="es-seg-btn" data-cmp-prop="${side}:short" aria-pressed="${cfg.prop === "short"}">短距位移</button>
+          <button type="button" class="es-seg-btn" data-cmp-prop="${side}:scale" aria-pressed="${cfg.prop === "scale"}">缩放浮现</button>
+          <button type="button" class="es-seg-btn" data-cmp-prop="${side}:none" aria-pressed="${cfg.prop === "none"}">无位移</button>
+        </div>
+        <span class="es-num-wrap${cfg.prop === "short" ? "" : " es-hidden"}" data-cmp-dist-wrap="${side}">
+          <input type="number" class="es-num-input" data-cmp-dist-input="${side}" min="4" max="120" step="4" value="${cfg.dist}" aria-label="${escapeText(cfg.label)} 短距位移像素" style="width:36px;">
+          <span class="es-muted" style="margin-left:2px;">px</span>
+        </span>
+        <button type="button" class="es-pill" data-cmp-fade="${side}" aria-pressed="${cfg.fade}">+ opacity</button>
+      </div>
     </div>
   </div>`;
 }
@@ -444,20 +506,21 @@ function compareTemplateHtml(scene, dir, left, right) {
             <button type="button" class="es-seg-btn" data-cmp-speed="1.5" aria-pressed="false">1.5×</button>
             <button type="button" class="es-seg-btn" data-cmp-speed="2" aria-pressed="false">2×</button>
           </div>
+          <button type="button" class="es-btn" data-cmp-reset style="min-height:28px;padding:0 11px;">重置</button>
           <button type="button" class="es-btn es-btn-primary" data-cmp-play style="min-height:28px;padding:0 11px;">重播</button>
         </div>
       </div>
       <div class="es-race-list">
         <div>
           <div class="es-race-head">
-            <span class="es-race-label"><i style="background:var(--es-primary)"></i><span>${escapeText(left.label)} · ${escapeText(left.easing.label)} · ${left.duration}ms</span></span>
+            <span class="es-race-label"><i style="background:var(--es-primary)"></i><span data-cmp-race-label="left">${escapeText(left.label)} · ${escapeText(left.easing.label)} · ${left.duration}ms</span></span>
             <span class="es-mono es-muted" data-cmp-pct="left">0%</span>
           </div>
           <div class="es-race-rail"><div class="es-race-mid"></div><div class="es-race-inner" data-cmp-track="left"><div class="es-race-dot" data-cmp-dot="left" style="background:var(--es-primary);color:var(--es-primary-fg);">${escapeText(left.label)}</div></div></div>
         </div>
         <div>
           <div class="es-race-head">
-            <span class="es-race-label"><i style="background:var(--es-accent-b)"></i><span>${escapeText(right.label)} · ${escapeText(right.easing.label)} · ${right.duration}ms</span></span>
+            <span class="es-race-label"><i style="background:var(--es-accent-b)"></i><span data-cmp-race-label="right">${escapeText(right.label)} · ${escapeText(right.easing.label)} · ${right.duration}ms</span></span>
             <span class="es-mono es-muted" data-cmp-pct="right">0%</span>
           </div>
           <div class="es-race-rail"><div class="es-race-mid"></div><div class="es-race-inner" data-cmp-track="right"><div class="es-race-dot" data-cmp-dot="right" style="background:var(--es-accent-b);color:var(--es-accent-b-fg);">${escapeText(right.label)}</div></div></div>
@@ -469,7 +532,8 @@ function compareTemplateHtml(scene, dir, left, right) {
 
 function mountCompare(demo, signal) {
   const scene = SCENE_NAMES[demo.dataset.scene] ? demo.dataset.scene : "drawer";
-  let direction = ["enter", "exit", "loop"].includes(demo.dataset.dir) ? demo.dataset.dir : "enter";
+  const defaultDir = ["enter", "exit", "loop"].includes(demo.dataset.dir) ? demo.dataset.dir : "enter";
+  let direction = defaultDir;
   let speedFactor = 1;
 
   const readSideConfig = (prefix, fallbackLabel, fallbackEasing, fallbackDur) => ({
@@ -481,12 +545,14 @@ function mountCompare(demo, signal) {
     fade: demo.dataset[`${prefix}Fade`] === "true",
   });
 
-  const left = readSideConfig("left", "GPT", "ease-out", 240);
-  const right = readSideConfig("right", "Gemini", "map-final", 480);
+  const cloneCfg = (c) => ({ ...c, easing: { ...c.easing, pts: [...c.easing.pts] } });
+  const initLeft = readSideConfig("left", "GPT", "ease-out", 240);
+  const initRight = readSideConfig("right", "Gemini", "map-final", 480);
+  const configs = { left: cloneCfg(initLeft), right: cloneCfg(initRight) };
 
-  demo.innerHTML = compareTemplateHtml(scene, direction, left, right);
+  demo.innerHTML = compareTemplateHtml(scene, direction, configs.left, configs.right);
 
-  const stageHandle = (side, cfg) => {
+  const stageHandle = (side) => {
     const root = demo.querySelector(`[data-cmp-side="${side}"]`);
     const q = (role) => root.querySelector(`[data-role="${role}"]`);
     const drawerEl = q("drawer");
@@ -498,9 +564,18 @@ function mountCompare(demo, signal) {
     const pageNextEl = q("page-next");
     const progressEl = q("stage-progress");
     const badgeEl = demo.querySelector(`[data-cmp-badge="${side}"]`);
+    const raceLabelEl = demo.querySelector(`[data-cmp-race-label="${side}"]`);
     const trackEl = demo.querySelector(`[data-cmp-track="${side}"]`);
     const dotEl = demo.querySelector(`[data-cmp-dot="${side}"]`);
     const pctEl = demo.querySelector(`[data-cmp-pct="${side}"]`);
+    const easingSel = demo.querySelector(`[data-cmp-easing="${side}"]`);
+    const bezierWrap = demo.querySelector(`[data-cmp-bezier="${side}"]`);
+    const ptEls = [0, 1, 2, 3].map((idx) => demo.querySelector(`[data-cmp-pt="${side}:${idx}"]`));
+    const durRangeEl = demo.querySelector(`[data-cmp-dur-range="${side}"]`);
+    const durInputEl = demo.querySelector(`[data-cmp-dur-input="${side}"]`);
+    const distWrapEl = demo.querySelector(`[data-cmp-dist-wrap="${side}"]`);
+    const distInputEl = demo.querySelector(`[data-cmp-dist-input="${side}"]`);
+    const fadeBtnEl = demo.querySelector(`[data-cmp-fade="${side}"]`);
 
     const showMap = scene === "drawer" || scene === "sheet" || scene === "modal";
     q("map-backdrop").classList.toggle("es-hidden", !showMap);
@@ -511,13 +586,32 @@ function mountCompare(demo, signal) {
     modalEl.classList.toggle("es-hidden", scene !== "modal");
     pageWrapEl.classList.toggle("es-hidden", scene !== "page");
 
+    const syncControls = () => {
+      const cfg = configs[side];
+      easingSel.value = cfg.easing.presetKey;
+      bezierWrap.classList.toggle("es-hidden", cfg.easing.presetKey !== "custom");
+      ptEls.forEach((el, idx) => {
+        if (document.activeElement !== el) el.value = cfg.easing.pts[idx].toFixed(2);
+      });
+      durRangeEl.value = String(Math.max(120, Math.min(1000, cfg.duration)));
+      if (document.activeElement !== durInputEl) durInputEl.value = String(cfg.duration);
+      root.querySelectorAll(`[data-cmp-prop^="${side}:"]`).forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.cmpProp === `${side}:${cfg.prop}`));
+      });
+      distWrapEl.classList.toggle("es-hidden", cfg.prop !== "short");
+      if (document.activeElement !== distInputEl) distInputEl.value = String(cfg.dist);
+      fadeBtnEl.setAttribute("aria-pressed", String(cfg.fade));
+      raceLabelEl.textContent = `${cfg.label} · ${cfg.easing.label} · ${cfg.duration}ms`;
+    };
+
     const applyPos = (p, rm) => {
+      const cfg = configs[side];
       const cl = Math.max(0, Math.min(1, p));
       progressEl.style.width = `${cl * 100}%`;
       const alpha = rm || cfg.fade ? String(cl) : "1";
 
       if (scene === "drawer") {
-        const slideSpan = drawerEl.offsetWidth ? drawerEl.offsetWidth + 10 : 156;
+        const slideSpan = drawerEl.offsetWidth ? drawerEl.offsetWidth + 10 : 186;
         if (rm || cfg.prop === "none") drawerEl.style.transform = "translateX(0)";
         else if (cfg.prop === "slide") drawerEl.style.transform = `translateX(${(1 - p) * slideSpan}px)`;
         else if (cfg.prop === "short") drawerEl.style.transform = `translateX(${(1 - p) * cfg.dist}px)`;
@@ -525,14 +619,14 @@ function mountCompare(demo, signal) {
         drawerEl.style.opacity = alpha;
       } else if (scene === "sheet") {
         if (rm || cfg.prop === "none") sheetEl.style.transform = "translate(-50%, 0)";
-        else if (cfg.prop === "slide") sheetEl.style.transform = `translate(-50%, ${(1 - p) * 155}px)`;
+        else if (cfg.prop === "slide") sheetEl.style.transform = `translate(-50%, ${(1 - p) * 165}px)`;
         else if (cfg.prop === "short") sheetEl.style.transform = `translate(-50%, ${(1 - p) * cfg.dist}px)`;
         else sheetEl.style.transform = `translate(-50%, 0) scale(${0.92 + p * 0.08})`;
         sheetEl.style.opacity = alpha;
       } else if (scene === "modal") {
         scrimEl.style.opacity = String(cl);
         if (rm || cfg.prop === "none") modalEl.style.transform = "translate(-50%, -50%)";
-        else if (cfg.prop === "slide") modalEl.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * 150}px))`;
+        else if (cfg.prop === "slide") modalEl.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * 165}px))`;
         else if (cfg.prop === "short") modalEl.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * cfg.dist}px))`;
         else modalEl.style.transform = `translate(-50%, -50%) scale(${0.86 + p * 0.14})`;
         modalEl.style.opacity = alpha;
@@ -551,11 +645,10 @@ function mountCompare(demo, signal) {
       pctEl.textContent = `${Math.round(prog * 100)}%`;
     };
 
-    return { cfg, badgeEl, applyPos, applyRace };
+    return { badgeEl, syncControls, applyPos, applyRace };
   };
 
-  const sideA = stageHandle("left", left);
-  const sideB = stageHandle("right", right);
+  const handles = { left: stageHandle("left"), right: stageHandle("right") };
   const mqReduced = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   let animId = null;
@@ -574,14 +667,16 @@ function mountCompare(demo, signal) {
     stopAll();
     lastExitState = isExit;
     const rm = Boolean(mqReduced?.matches);
+    const left = configs.left;
+    const right = configs.right;
     const effA = rm ? Math.min(160, left.duration) : left.duration;
     const effB = rm ? Math.min(160, right.duration) : right.duration;
     const durA = effA * speedFactor;
     const durB = effB * speedFactor;
     const phaseLabel = isExit ? "退场" : "入场";
     const speedSuffix = speedFactor > 1 ? ` (×${speedFactor})` : "";
-    sideA.badgeEl.textContent = `${phaseLabel} ${effA}ms${speedSuffix}`;
-    sideB.badgeEl.textContent = `${phaseLabel} ${effB}ms${speedSuffix}`;
+    handles.left.badgeEl.textContent = `${phaseLabel} ${effA}ms${speedSuffix}`;
+    handles.right.badgeEl.textContent = `${phaseLabel} ${effB}ms${speedSuffix}`;
 
     const [ax1, ay1, ax2, ay2] = left.easing.pts;
     const [bx1, by1, bx2, by2] = right.easing.pts;
@@ -595,10 +690,10 @@ function mountCompare(demo, signal) {
       const pA = rm ? tA : solveY(tA, ax1, ay1, ax2, ay2);
       const pB = rm ? tB : solveY(tB, bx1, by1, bx2, by2);
 
-      sideA.applyPos(isExit ? 1 - pA : pA, rm);
-      sideB.applyPos(isExit ? 1 - pB : pB, rm);
-      sideA.applyRace(pA);
-      sideB.applyRace(pB);
+      handles.left.applyPos(isExit ? 1 - pA : pA, rm);
+      handles.right.applyPos(isExit ? 1 - pB : pB, rm);
+      handles.left.applyRace(pA);
+      handles.right.applyRace(pB);
 
       if (tA < 1 || tB < 1) {
         animId = requestAnimationFrame(tick);
@@ -629,6 +724,34 @@ function mountCompare(demo, signal) {
           b.setAttribute("aria-pressed", String(b === btn));
         });
         play();
+      } else if (btn.dataset.cmpProp) {
+        const [side, prop] = btn.dataset.cmpProp.split(":");
+        if (configs[side]) {
+          configs[side].prop = prop;
+          handles[side].syncControls();
+          play();
+        }
+      } else if (btn.dataset.cmpFade) {
+        const side = btn.dataset.cmpFade;
+        if (configs[side]) {
+          configs[side].fade = !configs[side].fade;
+          handles[side].syncControls();
+          play();
+        }
+      } else if (btn.hasAttribute("data-cmp-reset")) {
+        configs.left = cloneCfg(initLeft);
+        configs.right = cloneCfg(initRight);
+        direction = defaultDir;
+        speedFactor = 1;
+        demo.querySelectorAll("[data-cmp-dir]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.cmpDir === direction));
+        });
+        demo.querySelectorAll("[data-cmp-speed]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.cmpSpeed === "1"));
+        });
+        handles.left.syncControls();
+        handles.right.syncControls();
+        play();
       } else if (btn.hasAttribute("data-cmp-play")) {
         play();
       }
@@ -638,6 +761,90 @@ function mountCompare(demo, signal) {
       play();
     }
   }, { signal });
+
+  for (const side of ["left", "right"]) {
+    const easingSel = demo.querySelector(`[data-cmp-easing="${side}"]`);
+    const durRange = demo.querySelector(`[data-cmp-dur-range="${side}"]`);
+    const durInput = demo.querySelector(`[data-cmp-dur-input="${side}"]`);
+    const distInput = demo.querySelector(`[data-cmp-dist-input="${side}"]`);
+
+    easingSel.addEventListener("change", () => {
+      const key = easingSel.value;
+      if (key === "custom") {
+        const [x1, y1, x2, y2] = configs[side].easing.pts;
+        configs[side].easing = {
+          presetKey: "custom",
+          label: `cubic-bezier(${+x1.toFixed(2)}, ${+y1.toFixed(2)}, ${+x2.toFixed(2)}, ${+y2.toFixed(2)})`,
+          css: `cubic-bezier(${+x1.toFixed(2)}, ${+y1.toFixed(2)}, ${+x2.toFixed(2)}, ${+y2.toFixed(2)})`,
+          pts: [x1, y1, x2, y2],
+        };
+      } else if (PRESETS[key]) {
+        const p = PRESETS[key];
+        configs[side].easing = { presetKey: key, label: p.name, css: p.css, pts: [...p.pts] };
+      }
+      handles[side].syncControls();
+      play();
+    }, { signal });
+
+    for (let idx = 0; idx < 4; idx += 1) {
+      const ptEl = demo.querySelector(`[data-cmp-pt="${side}:${idx}"]`);
+      const isX = idx === 0 || idx === 2;
+      const min = isX ? 0 : -0.3;
+      const max = isX ? 1 : 1.45;
+      const commitPt = (replay) => {
+        const v = Number(ptEl.value);
+        if (ptEl.value === "" || Number.isNaN(v)) {
+          if (replay) ptEl.value = configs[side].easing.pts[idx].toFixed(2);
+          return;
+        }
+        configs[side].easing.pts[idx] = Math.max(min, Math.min(max, v));
+        const [x1, y1, x2, y2] = configs[side].easing.pts;
+        const fmt = `cubic-bezier(${+x1.toFixed(2)}, ${+y1.toFixed(2)}, ${+x2.toFixed(2)}, ${+y2.toFixed(2)})`;
+        configs[side].easing.presetKey = "custom";
+        configs[side].easing.label = fmt;
+        configs[side].easing.css = fmt;
+        if (replay) ptEl.value = configs[side].easing.pts[idx].toFixed(2);
+        handles[side].syncControls();
+        if (replay) play();
+      };
+      ptEl.addEventListener("input", () => commitPt(false), { signal });
+      ptEl.addEventListener("change", () => commitPt(true), { signal });
+    }
+
+    durRange.addEventListener("input", () => {
+      configs[side].duration = Number(durRange.value);
+      handles[side].syncControls();
+    }, { signal });
+    durRange.addEventListener("change", play, { signal });
+
+    durInput.addEventListener("input", () => {
+      const v = Number(durInput.value);
+      if (!Number.isNaN(v) && v >= 40 && v <= 5000) {
+        configs[side].duration = Math.round(v);
+        handles[side].syncControls();
+      }
+    }, { signal });
+    durInput.addEventListener("change", () => {
+      const v = Number(durInput.value);
+      configs[side].duration = Number.isNaN(v) ? configs[side].duration : Math.max(60, Math.min(2000, Math.round(v)));
+      durInput.value = String(configs[side].duration);
+      handles[side].syncControls();
+      play();
+    }, { signal });
+
+    distInput.addEventListener("input", () => {
+      const v = Number(distInput.value);
+      if (!Number.isNaN(v) && v >= 0 && v <= 200) {
+        configs[side].dist = Math.round(v);
+      }
+    }, { signal });
+    distInput.addEventListener("change", () => {
+      const v = Number(distInput.value);
+      configs[side].dist = Number.isNaN(v) ? 16 : Math.max(4, Math.min(120, Math.round(v)));
+      distInput.value = String(configs[side].dist);
+      play();
+    }, { signal });
+  }
 
   if (typeof IntersectionObserver === "function") {
     const visObserver = new IntersectionObserver((entries) => {
@@ -657,6 +864,8 @@ function mountCompare(demo, signal) {
   }, { signal });
   signal.addEventListener("abort", stopAll, { once: true });
 
+  handles.left.syncControls();
+  handles.right.syncControls();
   play();
 }
 

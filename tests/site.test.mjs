@@ -629,8 +629,15 @@ test("easing-studio 支持单场景双舞台对比模式并移除大沙盒内的
   assert.equal((article.match(/\/interactive\/core\/loader\.js\?/g) ?? []).length, 1);
 
   const studioJs = await readFile(new URL("interactive/demos/easing-studio.js", root), "utf8");
+  const studioCss = await readFile(new URL("interactive/demos/easing-studio.css", root), "utf8");
   assert.doesNotMatch(studioJs, /data-rival=/);
   assert.match(studioJs, /function mountCompare\(/);
+  assert.match(studioJs, /data-cmp-easing=/);
+  assert.match(studioJs, /data-cmp-dur-input=/);
+  assert.match(studioJs, /data-cmp-prop=/);
+  assert.match(studioJs, /data-cmp-fade=/);
+  assert.match(studioJs, /data-cmp-reset/);
+  assert.match(studioCss, /\.es-cmp-controls \{/);
   const studioModule = await import(new URL("../public/interactive/demos/easing-studio.js", import.meta.url));
   assert.equal(typeof studioModule.mount, "function");
 });
