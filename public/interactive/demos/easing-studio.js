@@ -23,6 +23,47 @@ const MICRO_PROPS = {
   press: "scale(0.91 → 1)",
 };
 
+const SCENE_NAMES = {
+  drawer: "侧边抽屉",
+  sheet: "底部面板",
+  modal: "弹窗",
+  page: "页面切换",
+};
+
+const escapeText = (value = "") =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+function parseEasingSpec(spec, fallbackKey = "ease-out") {
+  const raw = String(spec || "").trim();
+  if (raw && PRESETS[raw]) {
+    const p = PRESETS[raw];
+    return { label: p.name, css: p.css, pts: [...p.pts] };
+  }
+  if (raw.toLowerCase() === "easeoutcubic") {
+    const p = PRESETS["map-final"];
+    return { label: p.name, css: p.css, pts: [...p.pts] };
+  }
+  const parts = raw.split(",").map((n) => Number(n.trim()));
+  if (parts.length === 4 && parts.every((n) => !Number.isNaN(n))) {
+    const [x1, y1, x2, y2] = [
+      Math.max(0, Math.min(1, parts[0])),
+      Math.max(-0.3, Math.min(1.45, parts[1])),
+      Math.max(0, Math.min(1, parts[2])),
+      Math.max(-0.3, Math.min(1.45, parts[3])),
+    ];
+    const formatted = `cubic-bezier(${+x1.toFixed(2)}, ${+y1.toFixed(2)}, ${+x2.toFixed(2)}, ${+y2.toFixed(2)})`;
+    return { label: formatted, css: formatted, pts: [x1, y1, x2, y2] };
+  }
+  const fb = PRESETS[fallbackKey];
+  return { label: fb.name, css: fb.css, pts: [...fb.pts] };
+}
+
+let mapRoadUid = 0;
+
 const BOX = { x0: 36, y0: 168, w: 174, h: 140 };
 const toSvg = (nx, ny) => [BOX.x0 + nx * BOX.w, BOX.y0 - ny * BOX.h];
 const cubic = (t, p1, p2) => 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3;
@@ -246,7 +287,17 @@ function templateHtml(defaultPreset, defaultDuration) {
         </div>
 
         <div class="es-stage" data-role="stage" title="点击舞台重播">
-          <svg data-role="map-backdrop" viewBox="380 85 1940 1055" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;" aria-hidden="true">
+          ${renderMapBackdrop("380 85 1940 1055")}
+          ${renderStageOverlaysHtml()}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderMapBackdrop(viewBox = "380 85 1940 1055") {
+  const roadId = `es-map-road-${++mapRoadUid}`;
+  return `<svg data-role="map-backdrop" viewBox="${viewBox}" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;" aria-hidden="true">
             <rect x="0" y="0" width="2450" height="1200" fill="var(--es-stage-land)" />
             <path d="M2047 0H2450V351H2047Z" fill="var(--es-stage-wood)" />
             <path d="M2047 350H2450V721H2047Z" fill="var(--es-stage-beach)" />
@@ -260,9 +311,9 @@ function templateHtml(defaultPreset, defaultDuration) {
             <path d="M183 558 235 552 336 603 205 590 183 626 184 685 248 776 312 849 364 878 423 913 444 896 499 921 535 924 597 892 673 870 743 842 819 812 879 778 940 763 995 747 1031 738 1050 715 1107 692 1136 678 1136 689 1150 694 1154 721 1190 718 1184 679 1203 673 1212 694 1236 687 1260 657 1258 646 1286 644 1324 635 1354 637 1359 630 1369 627 1401 641 1419 653 1412 670 1420 706 1445 698 1486 695 1504 698 1505 687 1526 695 1532 717 1578 694 1572 658 1597 660 1603 635 1651 662 1659 652 1670 654 1679 663 1722 679 1759 661 1796 623 1808 618 1807 613 1813 607 1832 596 1842 594 1846 581 1860 575 1874 576 1880 585 1910 574 1942 530 1945 510 1929 495 1952 469 1981 434 1973 423 2048 351 2048 720 1913 739 1879 769 1791 765 1688 782 1594 795 1510 822 1430 822 1362 798 1270 814 1201 844 1134 896 1032 917 922 953 817 1000 735 1018 610 1049 485 1043 348 963 294 926 211 865 195 865 147 820 123 762 120 693 115 630 151 582Z" fill="var(--es-stage-beach)" />
             <path d="M45 48 121 120 203 218 284 312 373 477 430 500M521 515 572 539 586 642 593 708 638 806M598 15Q509 57 485 150L474 300 454 393M938 301 974 414 986 461 1000 511M1227 279 1218 380 1205 461M1372 366 1374 401" fill="none" stroke="var(--es-stage-footpath)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />
             <path d="M1179 200 1291 140 1351 42M430 500 395 468 361 406 305 305 38 38M361 406 392 407 422 406 451 387 463 357 470 294 473 173 511 83 568 35M632 550 594 631 580 667 587 738 633 884" fill="none" stroke="var(--es-stage-footpath)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-            <defs><path id="es-map-road" d="M999 412Q984 351 975 308 967 266 966 242 1016 231 1058 231 1112 207 1134 199L1178 198 1179 200 1232 277 1286 322 1389 370 1449 377 1486 359 1604 379 1672 357 1721 327 1752 132 1800 101 1849 87 1887 35M430 500 521 515 609 529 632 550 670 585 750 607 800 606 851 592 911 575 985 552 1052 534 1120 515 1197 507 1260 509 1325 521 1415 537 1515 551 1605 563 1715 580 1770 586"/></defs>
-            <use href="#es-map-road" fill="none" stroke="var(--es-stage-road-edge)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
-            <use href="#es-map-road" fill="none" stroke="var(--es-stage-road)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+            <defs><path id="${roadId}" d="M999 412Q984 351 975 308 967 266 966 242 1016 231 1058 231 1112 207 1134 199L1178 198 1179 200 1232 277 1286 322 1389 370 1449 377 1486 359 1604 379 1672 357 1721 327 1752 132 1800 101 1849 87 1887 35M430 500 521 515 609 529 632 550 670 585 750 607 800 606 851 592 911 575 985 552 1052 534 1120 515 1197 507 1260 509 1325 521 1415 537 1515 551 1605 563 1715 580 1770 586"/></defs>
+            <use href="#${roadId}" fill="none" stroke="var(--es-stage-road-edge)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+            <use href="#${roadId}" fill="none" stroke="var(--es-stage-road)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
             <g stroke="var(--es-stage-ink)" stroke-width="2.2" stroke-linejoin="round">
               <path d="M604 748 634 740 644 781 615 790ZM649 735 675 727 700 792 677 798 669 777 663 777ZM678 729 714 717 736 775 703 787 688 743 684 744ZM719 720 749 710 768 761 737 771ZM764 632 820 616 829 653 777 670ZM858 604 881 598 891 636 868 643ZM854 652 899 639 918 691 903 696 895 676 864 685ZM920 676 942 672 946 690 955 688 958 713 929 718ZM910 633 935 627 936 636 940 636 942 643 937 644 943 661 919 667 917 653 910 655 908 646 913 642ZM889 586 925 579 933 618 897 625ZM929 575 965 567 975 612 939 619ZM980 620 1020 610 1026 636 1029 650 1004 655 1006 668 995 671 991 657 987 634 982 636ZM969 568 1000 561 1012 608 981 614ZM1002 557 1033 550 1039 574 1007 582ZM1008 584 1040 577 1044 598 1013 605ZM1022 606 1044 601 1053 643 1031 648ZM1046 601 1070 596 1077 635 1054 641ZM1077 535 1114 529 1121 572 1084 579ZM1098 585 1127 579 1134 628 1107 635ZM1131 581 1170 575 1180 657 1189 717 1155 722ZM1171 573 1203 569 1211 609 1177 613ZM1169 520 1206 515 1211 565 1174 568ZM1212 511 1253 509 1256 550 1215 553ZM1293 514 1321 518 1313 565 1286 562ZM1326 570 1366 576 1356 617 1317 611 1319 608ZM1343 519 1380 524 1371 558 1361 557 1359 562 1334 557ZM1417 537 1436 542 1430 580 1409 577ZM1441 542 1475 548 1465 607 1430 599ZM1476 585 1517 591 1509 629 1467 623ZM1520 591 1549 597 1559 621 1550 662 1523 658 1523 646 1539 647 1542 630 1514 623ZM1555 557 1588 560 1582 603 1549 598ZM1622 571 1634 573 1630 600 1619 599ZM1644 572 1682 579 1666 644 1634 637ZM1686 579 1753 587 1744 636 1677 623ZM767 557 774 559 777 551 800 555 798 562 791 598 760 592ZM758 492 815 504 801 553 745 544ZM758 442 814 445 811 492 756 490ZM779 339 830 325 846 377 794 391ZM806 545 835 540 843 598 808 601 804 556ZM837 539 866 537 874 592 859 594 857 584 844 585 842 573ZM826 500 863 496 867 532 830 535ZM820 449 865 452 864 492 818 490ZM871 538 922 537 925 570 873 573ZM868 464 896 462 900 485 870 487ZM924 536 950 530 958 561 932 568ZM864 429 928 422 936 480 908 482 905 456 867 460ZM859 382 895 372 904 412 870 422ZM839 321 886 312 902 367 854 379ZM902 372 914 370 924 415 912 421ZM916 369 941 363 952 410 927 417ZM942 360 959 355 972 407 954 411ZM928 421 968 412 980 462 940 470ZM948 474 978 467 995 547 963 556ZM961 353 982 348 995 401 974 407ZM932 309 968 301 979 346 943 355ZM916 253 958 244 969 296 927 307ZM978 303 1014 292 1025 333 991 344ZM1005 346 1027 338 1035 379 1015 383ZM1021 469 1056 462 1062 477 1020 487 1025 485ZM1033 486 1062 480 1069 533 1039 537ZM1065 478 1107 473 1118 527 1075 535ZM1061 406 1097 401 1108 471 1069 476ZM1040 378 1077 370 1085 397 1048 404ZM1033 339 1045 336 1042 331 1069 324 1078 363 1039 372ZM1061 275 1092 266 1102 310 1072 316ZM1078 326 1113 319 1123 359 1085 368ZM1089 378 1140 371 1142 418 1102 421 1101 398 1091 400ZM1110 433 1148 427 1151 465 1115 468ZM1116 474 1154 470 1158 521 1122 524ZM1138 260 1167 253 1175 292 1147 299ZM1119 314 1146 307 1161 364 1129 367ZM1153 307 1179 300 1185 333 1193 330 1203 359 1166 369ZM1145 377 1207 371 1214 414 1180 417 1181 403 1161 405 1162 413 1146 415ZM1155 425 1170 423 1173 469 1159 472ZM1171 422 1189 421 1193 467 1174 468ZM1162 473 1198 470 1203 507 1165 513ZM1216 460 1256 465 1252 507 1209 507ZM1257 466 1294 471 1290 505 1255 505ZM1265 413 1302 416 1296 466 1257 462ZM1310 472 1348 480 1341 509 1304 503ZM1359 479 1388 484 1381 517 1370 513 1369 520 1351 516ZM1392 418 1453 427 1436 488 1386 477ZM1396 377 1459 384 1451 421 1393 413ZM1442 318 1457 309 1476 312 1494 342 1465 359ZM1461 427 1506 435 1499 465 1454 458ZM1451 463 1499 470 1494 497 1441 490 1442 477 1449 479ZM1425 494 1446 497 1439 536 1417 530ZM1450 498 1487 503 1483 529 1446 522ZM1446 524 1485 532 1484 546 1443 538ZM1492 503 1510 505 1506 531 1501 530 1499 543 1486 543ZM1509 439 1550 446 1535 505 1496 497ZM1541 312 1598 319 1588 369 1533 359ZM1548 376 1584 383 1573 444 1539 438ZM1553 444 1578 449 1570 495 1543 492ZM1544 498 1563 502 1555 551 1536 547ZM1566 501 1587 501 1579 553 1557 550ZM1589 502 1612 507 1601 556 1581 555ZM1612 506 1638 511 1626 561 1604 557ZM1728 358 1784 370 1777 406 1720 395ZM1713 403 1744 408 1739 437 1790 445 1784 465 1705 458ZM1747 409 1762 406 1799 411 1795 433 1786 439 1743 432Z" fill="var(--es-stage-bldg)" />
               <path d="M823 611 853 602 864 642 834 652ZM942 625 976 617 984 658 949 666ZM1038 546 1072 540 1080 585 1046 593ZM1214 603 1257 600 1259 643 1219 647ZM1593 561 1621 566 1615 608 1586 603ZM787 396 825 387 830 407 796 418ZM868 493 908 490 911 527 872 531ZM877 260 912 253 925 304 891 313ZM1031 436 1060 429 1065 454 1039 459ZM1093 232 1148 220 1156 254 1133 259 1141 299 1106 307ZM1191 420 1215 419 1219 454 1209 456 1210 464 1194 466ZM1318 419 1360 427 1352 478 1308 470ZM1467 385 1511 391 1503 431 1460 425ZM1513 502 1539 508 1533 546 1508 540Z" fill="var(--es-stage-bldg-toned)" />
@@ -274,8 +325,11 @@ function templateHtml(defaultPreset, defaultDuration) {
               <polygon points="1483,547 1530,556 1526,590 1475,583" fill="var(--es-stage-hi-fill)" stroke="var(--es-stage-hi-stroke)" stroke-width="4" stroke-linejoin="round" />
               <text x="1504" y="578" text-anchor="middle" font-size="24" font-weight="700" fill="var(--es-stage-ink)">38</text>
             </g>
-          </svg>
-          <div class="es-ink-frame" data-role="ink-frame" aria-hidden="true"></div>
+          </svg>`;
+}
+
+function renderStageOverlaysHtml() {
+  return `<div class="es-ink-frame" data-role="ink-frame" aria-hidden="true"></div>
 
           <div class="es-scrim es-hidden" data-role="scrim"></div>
           <div class="es-rm-badge es-hidden" data-role="rm-badge">减弱动态</div>
@@ -346,50 +400,275 @@ function templateHtml(defaultPreset, defaultDuration) {
             <div class="es-press-btn" data-role="press-btn">保存记录</div>
           </div>
 
-          <div class="es-progress"><i data-role="stage-progress"></i></div>
-        </div>
+          <div class="es-progress"><i data-role="stage-progress"></i></div>`;
+}
+
+function compareStageCardHtml(side, cfg, scene, dir, accentCss) {
+  const sceneName = SCENE_NAMES[scene] || "侧边抽屉";
+  const viewBox = scene === "drawer" ? "640 95 1900 1045" : "480 85 1900 1055";
+  return `<div class="es-card es-stage-col" data-cmp-side="${side}">
+    <div class="es-stage-bar">
+      <span class="es-compare-model"><i style="background:${accentCss}"></i><span>${escapeText(cfg.label)}</span></span>
+      <span class="es-mono es-muted" data-cmp-badge="${side}" style="font-size:12px;">入场 ${cfg.duration}ms</span>
+    </div>
+    <div class="es-stage-bar">
+      <div class="es-seg-group" aria-label="交互场景">
+        <span class="es-seg-btn es-compare-tag" aria-pressed="true">${escapeText(sceneName)}</span>
+      </div>
+      <div class="es-seg-group" role="group" aria-label="方向">
+        <button type="button" class="es-seg-btn" data-cmp-dir="enter" aria-pressed="${dir === "enter"}">入场</button>
+        <button type="button" class="es-seg-btn" data-cmp-dir="exit" aria-pressed="${dir === "exit"}">退场</button>
+        <button type="button" class="es-seg-btn" data-cmp-dir="loop" aria-pressed="${dir === "loop"}">往返</button>
       </div>
     </div>
+    <div class="es-stage" data-cmp-stage="${side}" title="点击舞台同步重播">
+      ${renderMapBackdrop(viewBox)}
+      ${renderStageOverlaysHtml()}
+    </div>
+  </div>`;
+}
 
+function compareTemplateHtml(scene, dir, left, right) {
+  return `<div class="es-compare">
+    <div class="es-compare-stages">
+      ${compareStageCardHtml("left", left, scene, dir, "var(--es-primary)")}
+      ${compareStageCardHtml("right", right, scene, dir, "var(--es-accent-b)")}
+    </div>
     <div class="es-card">
       <div class="es-section-head">
-        <div class="es-section-title">双曲线同台赛跑<small lang="en">A / B</small></div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;max-width:100%;">
-          <span class="es-muted" style="font-size:12px;">对比曲线</span>
-          <div class="es-seg-group" role="group" aria-label="选择对比曲线">
-            <button type="button" class="es-seg-btn" data-rival="linear" aria-pressed="true">linear</button>
-            <button type="button" class="es-seg-btn" data-rival="ease" aria-pressed="false">ease</button>
-            <button type="button" class="es-seg-btn" data-rival="ease-in" aria-pressed="false">ease-in</button>
-            <button type="button" class="es-seg-btn" data-rival="ease-out" aria-pressed="false">ease-out</button>
-            <button type="button" class="es-seg-btn" data-rival="ease-in-out" aria-pressed="false">ease-in-out</button>
-            <span class="es-divider" aria-hidden="true"></span>
-            <button type="button" class="es-seg-btn" data-rival="apple" aria-pressed="false">类 iOS 抽屉</button>
-            <button type="button" class="es-seg-btn" data-rival="map-final" aria-pressed="false">easeOutCubic</button>
-            <button type="button" class="es-seg-btn" data-rival="spring" aria-pressed="false">弹性过冲</button>
+        <div class="es-section-title">双曲线同台赛跑</div>
+        <div style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <div class="es-seg-group" role="group" aria-label="慢放倍率">
+            <span class="es-muted" style="padding:0 6px;font-size:12px;">慢放</span>
+            <button type="button" class="es-seg-btn" data-cmp-speed="1" aria-pressed="true">1×</button>
+            <button type="button" class="es-seg-btn" data-cmp-speed="1.5" aria-pressed="false">1.5×</button>
+            <button type="button" class="es-seg-btn" data-cmp-speed="2" aria-pressed="false">2×</button>
           </div>
+          <button type="button" class="es-btn es-btn-primary" data-cmp-play style="min-height:28px;padding:0 11px;">重播</button>
         </div>
       </div>
       <div class="es-race-list">
         <div>
           <div class="es-race-head">
-            <span class="es-race-label"><i style="background:var(--es-primary)"></i><span data-role="race-a-label">当前曲线 · ease-out</span></span>
-            <span class="es-mono es-muted" data-role="race-a-pct">0%</span>
+            <span class="es-race-label"><i style="background:var(--es-primary)"></i><span>${escapeText(left.label)} · ${escapeText(left.easing.label)} · ${left.duration}ms</span></span>
+            <span class="es-mono es-muted" data-cmp-pct="left">0%</span>
           </div>
-          <div class="es-race-rail"><div class="es-race-mid"></div><div class="es-race-inner" data-role="race-a-track"><div class="es-race-dot" data-role="race-a-dot" style="background:var(--es-primary);color:var(--es-primary-fg);">A</div></div></div>
+          <div class="es-race-rail"><div class="es-race-mid"></div><div class="es-race-inner" data-cmp-track="left"><div class="es-race-dot" data-cmp-dot="left" style="background:var(--es-primary);color:var(--es-primary-fg);">${escapeText(left.label)}</div></div></div>
         </div>
         <div>
           <div class="es-race-head">
-            <span class="es-race-label"><i style="background:var(--es-accent-b)"></i><span data-role="race-b-label">对比曲线 · linear</span></span>
-            <span class="es-mono es-muted" data-role="race-b-pct">0%</span>
+            <span class="es-race-label"><i style="background:var(--es-accent-b)"></i><span>${escapeText(right.label)} · ${escapeText(right.easing.label)} · ${right.duration}ms</span></span>
+            <span class="es-mono es-muted" data-cmp-pct="right">0%</span>
           </div>
-          <div class="es-race-rail"><div class="es-race-mid"></div><div class="es-race-inner" data-role="race-b-track"><div class="es-race-dot" data-role="race-b-dot" style="background:var(--es-accent-b);color:var(--es-accent-b-fg);">B</div></div></div>
+          <div class="es-race-rail"><div class="es-race-mid"></div><div class="es-race-inner" data-cmp-track="right"><div class="es-race-dot" data-cmp-dot="right" style="background:var(--es-accent-b);color:var(--es-accent-b-fg);">${escapeText(right.label)}</div></div></div>
         </div>
       </div>
     </div>
   </div>`;
 }
 
+function mountCompare(demo, signal) {
+  const scene = SCENE_NAMES[demo.dataset.scene] ? demo.dataset.scene : "drawer";
+  let direction = ["enter", "exit", "loop"].includes(demo.dataset.dir) ? demo.dataset.dir : "enter";
+  let speedFactor = 1;
+
+  const readSideConfig = (prefix, fallbackLabel, fallbackEasing, fallbackDur) => ({
+    label: (demo.dataset[`${prefix}Label`] || fallbackLabel).trim(),
+    easing: parseEasingSpec(demo.dataset[`${prefix}Easing`], fallbackEasing),
+    duration: Math.max(60, Math.min(2000, Number(demo.dataset[`${prefix}Duration`]) || fallbackDur)),
+    prop: ["slide", "short", "scale", "none"].includes(demo.dataset[`${prefix}Prop`]) ? demo.dataset[`${prefix}Prop`] : "slide",
+    dist: Math.max(4, Math.min(120, Number(demo.dataset[`${prefix}Dist`]) || 16)),
+    fade: demo.dataset[`${prefix}Fade`] === "true",
+  });
+
+  const left = readSideConfig("left", "GPT", "ease-out", 240);
+  const right = readSideConfig("right", "Gemini", "map-final", 480);
+
+  demo.innerHTML = compareTemplateHtml(scene, direction, left, right);
+
+  const stageHandle = (side, cfg) => {
+    const root = demo.querySelector(`[data-cmp-side="${side}"]`);
+    const q = (role) => root.querySelector(`[data-role="${role}"]`);
+    const drawerEl = q("drawer");
+    const sheetEl = q("sheet");
+    const modalEl = q("modal");
+    const scrimEl = q("scrim");
+    const pageWrapEl = q("page-wrap");
+    const pageBaseEl = q("page-base");
+    const pageNextEl = q("page-next");
+    const progressEl = q("stage-progress");
+    const badgeEl = demo.querySelector(`[data-cmp-badge="${side}"]`);
+    const trackEl = demo.querySelector(`[data-cmp-track="${side}"]`);
+    const dotEl = demo.querySelector(`[data-cmp-dot="${side}"]`);
+    const pctEl = demo.querySelector(`[data-cmp-pct="${side}"]`);
+
+    const showMap = scene === "drawer" || scene === "sheet" || scene === "modal";
+    q("map-backdrop").classList.toggle("es-hidden", !showMap);
+    q("ink-frame").classList.toggle("es-hidden", !showMap);
+    scrimEl.classList.toggle("es-hidden", scene !== "modal");
+    drawerEl.classList.toggle("es-hidden", scene !== "drawer");
+    sheetEl.classList.toggle("es-hidden", scene !== "sheet");
+    modalEl.classList.toggle("es-hidden", scene !== "modal");
+    pageWrapEl.classList.toggle("es-hidden", scene !== "page");
+
+    const applyPos = (p, rm) => {
+      const cl = Math.max(0, Math.min(1, p));
+      progressEl.style.width = `${cl * 100}%`;
+      const alpha = rm || cfg.fade ? String(cl) : "1";
+
+      if (scene === "drawer") {
+        const slideSpan = drawerEl.offsetWidth ? drawerEl.offsetWidth + 10 : 156;
+        if (rm || cfg.prop === "none") drawerEl.style.transform = "translateX(0)";
+        else if (cfg.prop === "slide") drawerEl.style.transform = `translateX(${(1 - p) * slideSpan}px)`;
+        else if (cfg.prop === "short") drawerEl.style.transform = `translateX(${(1 - p) * cfg.dist}px)`;
+        else drawerEl.style.transform = `scale(${0.92 + p * 0.08})`;
+        drawerEl.style.opacity = alpha;
+      } else if (scene === "sheet") {
+        if (rm || cfg.prop === "none") sheetEl.style.transform = "translate(-50%, 0)";
+        else if (cfg.prop === "slide") sheetEl.style.transform = `translate(-50%, ${(1 - p) * 155}px)`;
+        else if (cfg.prop === "short") sheetEl.style.transform = `translate(-50%, ${(1 - p) * cfg.dist}px)`;
+        else sheetEl.style.transform = `translate(-50%, 0) scale(${0.92 + p * 0.08})`;
+        sheetEl.style.opacity = alpha;
+      } else if (scene === "modal") {
+        scrimEl.style.opacity = String(cl);
+        if (rm || cfg.prop === "none") modalEl.style.transform = "translate(-50%, -50%)";
+        else if (cfg.prop === "slide") modalEl.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * 150}px))`;
+        else if (cfg.prop === "short") modalEl.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * cfg.dist}px))`;
+        else modalEl.style.transform = `translate(-50%, -50%) scale(${0.86 + p * 0.14})`;
+        modalEl.style.opacity = alpha;
+      } else if (scene === "page") {
+        if (rm || cfg.prop === "none") { pageNextEl.style.transform = "translateX(0)"; pageBaseEl.style.transform = "translateX(0)"; }
+        else if (cfg.prop === "slide") { pageNextEl.style.transform = `translateX(${(1 - p) * 100}%)`; pageBaseEl.style.transform = `translateX(${-p * 24}%)`; }
+        else if (cfg.prop === "short") { pageNextEl.style.transform = `translateX(${(1 - p) * cfg.dist}px)`; pageBaseEl.style.transform = "translateX(0)"; }
+        else { pageNextEl.style.transform = `scale(${0.94 + p * 0.06})`; pageBaseEl.style.transform = "translateX(0)"; }
+        pageNextEl.style.opacity = alpha;
+      }
+    };
+
+    const applyRace = (prog) => {
+      const span = Math.max(0, trackEl.clientWidth - (dotEl.offsetWidth || 38));
+      dotEl.style.transform = `translateX(${prog * span}px)`;
+      pctEl.textContent = `${Math.round(prog * 100)}%`;
+    };
+
+    return { cfg, badgeEl, applyPos, applyRace };
+  };
+
+  const sideA = stageHandle("left", left);
+  const sideB = stageHandle("right", right);
+  const mqReduced = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  let animId = null;
+  let loopTimer = null;
+  let inViewport = true;
+  let lastExitState = false;
+
+  const stopAll = () => {
+    if (animId) cancelAnimationFrame(animId);
+    if (loopTimer) clearTimeout(loopTimer);
+    animId = null;
+    loopTimer = null;
+  };
+
+  const playPhase = (isExit) => {
+    stopAll();
+    lastExitState = isExit;
+    const rm = Boolean(mqReduced?.matches);
+    const effA = rm ? Math.min(160, left.duration) : left.duration;
+    const effB = rm ? Math.min(160, right.duration) : right.duration;
+    const durA = effA * speedFactor;
+    const durB = effB * speedFactor;
+    const phaseLabel = isExit ? "退场" : "入场";
+    const speedSuffix = speedFactor > 1 ? ` (×${speedFactor})` : "";
+    sideA.badgeEl.textContent = `${phaseLabel} ${effA}ms${speedSuffix}`;
+    sideB.badgeEl.textContent = `${phaseLabel} ${effB}ms${speedSuffix}`;
+
+    const [ax1, ay1, ax2, ay2] = left.easing.pts;
+    const [bx1, by1, bx2, by2] = right.easing.pts;
+    const start = performance.now();
+
+    const tick = (now) => {
+      if (signal.aborted) return;
+      const elapsed = now - start;
+      const tA = Math.min(1, elapsed / durA);
+      const tB = Math.min(1, elapsed / durB);
+      const pA = rm ? tA : solveY(tA, ax1, ay1, ax2, ay2);
+      const pB = rm ? tB : solveY(tB, bx1, by1, bx2, by2);
+
+      sideA.applyPos(isExit ? 1 - pA : pA, rm);
+      sideB.applyPos(isExit ? 1 - pB : pB, rm);
+      sideA.applyRace(pA);
+      sideB.applyRace(pB);
+
+      if (tA < 1 || tB < 1) {
+        animId = requestAnimationFrame(tick);
+      } else {
+        animId = null;
+        if (direction === "loop" && inViewport && !document.hidden) {
+          loopTimer = setTimeout(() => playPhase(!isExit), 650);
+        }
+      }
+    };
+    animId = requestAnimationFrame(tick);
+  };
+
+  const play = () => playPhase(direction === "exit");
+
+  demo.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (btn) {
+      if (btn.dataset.cmpDir) {
+        direction = btn.dataset.cmpDir;
+        demo.querySelectorAll("[data-cmp-dir]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.cmpDir === direction));
+        });
+        play();
+      } else if (btn.dataset.cmpSpeed) {
+        speedFactor = Number(btn.dataset.cmpSpeed);
+        demo.querySelectorAll("[data-cmp-speed]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        play();
+      } else if (btn.hasAttribute("data-cmp-play")) {
+        play();
+      }
+      return;
+    }
+    if (e.target.closest("[data-cmp-stage]")) {
+      play();
+    }
+  }, { signal });
+
+  if (typeof IntersectionObserver === "function") {
+    const visObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        inViewport = entry.isIntersecting;
+        if (!inViewport) stopAll();
+        else if (direction === "loop" && !animId && !loopTimer) playPhase(!lastExitState);
+      }
+    }, { threshold: 0.05 });
+    visObserver.observe(demo);
+    signal.addEventListener("abort", () => visObserver.disconnect(), { once: true });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAll();
+    else if (direction === "loop" && inViewport && !animId && !loopTimer) playPhase(!lastExitState);
+  }, { signal });
+  signal.addEventListener("abort", stopAll, { once: true });
+
+  play();
+}
+
 export function mount(demo, signal) {
+  if (demo.dataset.mode === "compare") {
+    mountCompare(demo, signal);
+    return;
+  }
+  mountStudio(demo, signal);
+}
+
+function mountStudio(demo, signal) {
   const defaultPreset = PRESETS[demo.dataset.preset] ? demo.dataset.preset : "ease-out";
   const defaultDuration = Math.max(120, Math.min(1000, Number(demo.dataset.duration) || 480));
   demo.innerHTML = templateHtml(defaultPreset, defaultDuration);
@@ -408,7 +687,6 @@ export function mount(demo, signal) {
   let spring = { stiffness: 300, damping: 32, mass: 1.0 };
   let activeSpringPreset = "ios";
   let springState = { pos: 1, vel: 0, target: 1 };
-  let rivalKey = "linear";
   let direction = "enter";
   let speedFactor = 1;
   let currentDuration = defaultDuration;
@@ -525,10 +803,6 @@ export function mount(demo, signal) {
       $("m2-val").textContent = sim.zeta.toFixed(2);
       $("m3-val").textContent = sim.overshoot > 0.005 ? `+${Math.round(sim.overshoot * 100)}%` : "无";
       $("live-css").textContent = liveCssString();
-
-      const sName = activeSpringPreset ? SPRING_PRESETS[activeSpringPreset].name : "自定义弹簧";
-      $("race-a-label").textContent = `真实弹簧 · ${sName}`;
-      $("race-b-label").textContent = `对比贝塞尔 · ${PRESETS[rivalKey].name}`;
       rmBadge.classList.toggle("es-hidden", !reducedEl.checked);
       return;
     }
@@ -574,10 +848,6 @@ export function mount(demo, signal) {
     $("m3-val").textContent = maxY > 1.005 ? `+${Math.round((maxY - 1) * 100)}%` : "无";
     $("curve-formula").textContent = timingStr();
     $("live-css").textContent = liveCssString();
-
-    const currentName = activePreset && PRESETS[activePreset] ? PRESETS[activePreset].name : "自定义曲线";
-    $("race-a-label").textContent = `当前曲线 · ${currentName}`;
-    $("race-b-label").textContent = `对比曲线 · ${PRESETS[rivalKey].name}`;
     rmBadge.classList.toggle("es-hidden", !reducedEl.checked);
   }
 
@@ -678,12 +948,10 @@ export function mount(demo, signal) {
     const startPos = springState.pos;
     const startTime = performance.now();
     let lastTime = startTime;
-    const rivalDur = Math.max(220, sim.settledMs) * speedFactor;
-    const [rx1, ry1, rx2, ry2] = PRESETS[rivalKey].pts;
+    const plotDur = Math.max(220, sim.settledMs) * speedFactor;
     dirBadge.textContent = `${category === "micro" ? "弹簧" : isExit ? "弹簧退场" : "弹簧入场"} ≈${sim.settledMs}ms${speedFactor > 1 ? ` (×${speedFactor})` : ""}`;
     curveDot.setAttribute("opacity", "1");
 
-    const trackA = $("race-a-track"), trackB = $("race-b-track"), dotA = $("race-a-dot"), dotB = $("race-b-dot");
     let quiet = 0;
 
     function tick(now) {
@@ -709,17 +977,11 @@ export function mount(demo, signal) {
       }
 
       applyStagePos(springState.pos);
-      const elapsed = (now - startTime) / rivalDur;
+      const elapsed = (now - startTime) / plotDur;
       const tNorm = Math.min(1, elapsed);
-      const pB = reducedEl.checked ? tNorm : solveY(tNorm, rx1, ry1, rx2, ry2);
       const pAProg = isExit ? 1 - springState.pos : springState.pos;
       const [dx, dy] = toSvg(tNorm, Math.max(-0.3, Math.min(1.42, pAProg)));
       curveDot.setAttribute("cx", dx); curveDot.setAttribute("cy", dy);
-
-      dotA.style.transform = `translateX(${Math.max(0, Math.min(1.15, pAProg)) * Math.max(0, trackA.clientWidth - 38)}px)`;
-      dotB.style.transform = `translateX(${pB * Math.max(0, trackB.clientWidth - 38)}px)`;
-      $("race-a-pct").textContent = `${Math.round(pAProg * 100)}%`;
-      $("race-b-pct").textContent = `${Math.round(pB * 100)}%`;
 
       if (quiet < 10 && elapsed < 3.2) animId = requestAnimationFrame(tick);
       else {
@@ -745,23 +1007,15 @@ export function mount(demo, signal) {
 
     const start = performance.now();
     const [x1, y1, x2, y2] = pts;
-    const [rx1, ry1, rx2, ry2] = PRESETS[rivalKey].pts;
     curveDot.setAttribute("opacity", "1");
-    const trackA = $("race-a-track"), trackB = $("race-b-track"), dotA = $("race-a-dot"), dotB = $("race-b-dot");
 
     function tick(now) {
       if (signal.aborted) return;
       const t = Math.min(1, (now - start) / totalDur);
       const pA = reducedEl.checked ? t : solveY(t, x1, y1, x2, y2);
-      const pB = reducedEl.checked ? t : solveY(t, rx1, ry1, rx2, ry2);
       const [dx, dy] = toSvg(t, pA);
       curveDot.setAttribute("cx", dx); curveDot.setAttribute("cy", dy);
       applyStagePos(category === "transition" && isExit ? 1 - pA : pA);
-
-      dotA.style.transform = `translateX(${pA * Math.max(0, trackA.clientWidth - 38)}px)`;
-      dotB.style.transform = `translateX(${pB * Math.max(0, trackB.clientWidth - 38)}px)`;
-      $("race-a-pct").textContent = `${Math.round(pA * 100)}%`;
-      $("race-b-pct").textContent = `${Math.round(pB * 100)}%`;
 
       if (t < 1) animId = requestAnimationFrame(tick);
       else {
@@ -821,10 +1075,6 @@ export function mount(demo, signal) {
       direction = btn.dataset.dir;
       $$("[data-dir]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
       play();
-    } else if (btn.dataset.rival) {
-      rivalKey = btn.dataset.rival;
-      $$("[data-rival]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      updateUI(); play();
     }
   }, { signal });
 
@@ -847,14 +1097,12 @@ export function mount(demo, signal) {
     propertyMode = "slide";
     shortDist = 16;
     propFade = false;
-    rivalKey = "linear";
     reducedEl.checked = false;
     $$("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === defaultPreset)));
     $$("[data-sp]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sp === "ios")));
     $$("[data-speed]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.speed === "1")));
     $$("[data-dir]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dir === "enter")));
     $$("[data-prop]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.prop === "slide")));
-    $$("[data-rival]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rival === "linear")));
     updateUI(); play();
   }, { signal });
 

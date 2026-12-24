@@ -87,13 +87,71 @@ function renderLetterSpacingScale(attributes) {
   </design-demo>`;
 }
 
+const EASING_ALIASES = {
+  linear: "linear",
+  ease: "ease",
+  "ease-in": "ease-in",
+  "ease-out": "ease-out",
+  "ease-in-out": "ease-in-out",
+  apple: "apple",
+  "map-final": "map-final",
+  easeoutcubic: "map-final",
+  spring: "spring",
+};
+
+function normalizeEasingSpec(value, fallback = "ease-out") {
+  const raw = String(value || "").trim();
+  if (!raw) return fallback;
+  const alias = EASING_ALIASES[raw.toLocaleLowerCase()];
+  if (alias) return alias;
+  const match = raw.match(/^(?:cubic-bezier\s*\(\s*)?([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*\)?$/i);
+  if (!match) return fallback;
+  const x1 = Math.min(1, Math.max(0, Number(match[1])));
+  const y1 = Math.min(1.45, Math.max(-0.3, Number(match[2])));
+  const x2 = Math.min(1, Math.max(0, Number(match[3])));
+  const y2 = Math.min(1.45, Math.max(-0.3, Number(match[4])));
+  return `${x1},${y1},${x2},${y2}`;
+}
+
 function renderEasingStudio(attributes) {
+  const moduleUrl = assetUrl("/interactive/demos/easing-studio.js");
+
+  if (attributes.mode === "compare") {
+    const allowed = new Set([
+      "type", "mode", "scene", "dir",
+      "left-label", "left-easing", "left-duration", "left-prop", "left-dist", "left-fade",
+      "right-label", "right-easing", "right-duration", "right-prop", "right-dist", "right-fade",
+    ]);
+    if (Object.keys(attributes).some((name) => !allowed.has(name))) return "";
+
+    const scene = ["drawer", "sheet", "modal", "page"].includes(attributes.scene) ? attributes.scene : "drawer";
+    const dir = ["enter", "exit", "loop"].includes(attributes.dir) ? attributes.dir : "enter";
+    const validProps = ["slide", "short", "scale", "none"];
+
+    const leftLabel = escapeHtml(attributes["left-label"]?.trim() || "GPT");
+    const leftEasing = escapeHtml(normalizeEasingSpec(attributes["left-easing"], "ease-out"));
+    const leftDuration = initialNumber(attributes["left-duration"], 240, 60, 2000, 0);
+    const leftProp = validProps.includes(attributes["left-prop"]) ? attributes["left-prop"] : "slide";
+    const leftDist = initialNumber(attributes["left-dist"], 16, 4, 120, 0);
+    const leftFade = String(attributes["left-fade"] || "").trim().toLocaleLowerCase() === "true";
+
+    const rightLabel = escapeHtml(attributes["right-label"]?.trim() || "Gemini");
+    const rightEasing = escapeHtml(normalizeEasingSpec(attributes["right-easing"], "map-final"));
+    const rightDuration = initialNumber(attributes["right-duration"], 480, 60, 2000, 0);
+    const rightProp = validProps.includes(attributes["right-prop"]) ? attributes["right-prop"] : "slide";
+    const rightDist = initialNumber(attributes["right-dist"], 16, 4, 120, 0);
+    const rightFade = String(attributes["right-fade"] || "").trim().toLocaleLowerCase() === "true";
+
+    return `<design-demo type="easing-studio" data-mode="compare" data-scene="${scene}" data-dir="${dir}" data-left-label="${leftLabel}" data-left-easing="${leftEasing}" data-left-duration="${leftDuration}" data-left-prop="${leftProp}" data-left-dist="${leftDist}" data-left-fade="${leftFade}" data-right-label="${rightLabel}" data-right-easing="${rightEasing}" data-right-duration="${rightDuration}" data-right-prop="${rightProp}" data-right-dist="${rightDist}" data-right-fade="${rightFade}" data-module="${moduleUrl}" data-theme="light" role="region" aria-label="${leftLabel} 与 ${rightLabel} 动效对比">
+    <div class="es-placeholder">正在加载动效对比场景…</div>
+  </design-demo>`;
+  }
+
   if (Object.keys(attributes).some((name) => !["type", "preset", "duration"].includes(name))) return "";
   const preset = ["linear", "ease", "ease-in", "ease-out", "ease-in-out", "apple", "map-final", "spring"].includes(attributes.preset)
     ? attributes.preset
     : "ease-out";
   const duration = initialNumber(attributes.duration, 480, 120, 1000, 0);
-  const moduleUrl = assetUrl("/interactive/demos/easing-studio.js");
 
   return `<design-demo type="easing-studio" data-preset="${preset}" data-duration="${duration}" data-module="${moduleUrl}" data-theme="light" role="region" aria-label="Easing &amp; Motion Studio">
     <div class="es-placeholder">正在加载 Easing &amp; Motion Studio…</div>

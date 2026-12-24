@@ -616,6 +616,25 @@ test("compare 容器支持并排复用 Prompt / React 模型卡片且移动端�
   assert.match(css, /@media \(max-width: 767px\) \{\s*\.prose \.compare-grid \{[\s\S]*?grid-template-columns: 1fr;/);
 });
 
+test("easing-studio 支持单场景双舞台对比模式并移除大沙盒内的曲线赛跑", async () => {
+  const drawerCompare = `<design-demo type="easing-studio" mode="compare" scene="drawer" left-label="GPT" left-easing="ease-out" left-duration="240" left-prop="short" left-dist="16" left-fade="true" right-label="Gemini" right-easing="easeOutCubic" right-duration="480" right-prop="slide" right-fade="false"></design-demo>`;
+  const sheetCompare = `<design-demo type="easing-studio" mode="compare" scene="sheet" left-label="GPT" left-easing="0.20, 0.80, 0.20, 1.00" left-duration="280" left-prop="slide" left-fade="false" right-label="Gemini" right-easing="easeOutCubic" right-duration="480" right-prop="slide" right-fade="false"></design-demo>`;
+  const article = detailPage(fixtureEntry(groupDefinitions[0], {
+    body: `${drawerCompare}\n\n${sheetCompare}\n\n<design-demo type="easing-studio"></design-demo>`,
+  }));
+
+  assert.match(article, /data-mode="compare" data-scene="drawer"[^>]*data-left-easing="ease-out" data-left-duration="240" data-left-prop="short" data-left-dist="16" data-left-fade="true"[^>]*data-right-easing="map-final" data-right-duration="480"/);
+  assert.match(article, /data-mode="compare" data-scene="sheet"[^>]*data-left-easing="0\.2,0\.8,0\.2,1" data-left-duration="280"/);
+  assert.equal((article.match(/\/interactive\/demos\/easing-studio\.css\?/g) ?? []).length, 1);
+  assert.equal((article.match(/\/interactive\/core\/loader\.js\?/g) ?? []).length, 1);
+
+  const studioJs = await readFile(new URL("interactive/demos/easing-studio.js", root), "utf8");
+  assert.doesNotMatch(studioJs, /data-rival=/);
+  assert.match(studioJs, /function mountCompare\(/);
+  const studioModule = await import(new URL("../public/interactive/demos/easing-studio.js", import.meta.url));
+  assert.equal(typeof studioModule.mount, "function");
+});
+
 test("链接文字与普通正文中的 Markdown 斜体都能正常渲染", () => {
   const { html } = renderMarkdown("这是 *普通斜体*，以及 [*Her*](https://example.com/her)。");
   assert.match(html, /这是 <em>普通斜体<\/em>/);

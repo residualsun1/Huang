@@ -55,3 +55,29 @@ tags:
 
 > [!CAUTION] 警告
 > 这是一段警告。
+
+## 信息对比
+
+### 对比模型输出的参数
+
+:::compare
+```React GPT
+这里写 GPT 给出的参数……
+```
+
+```React Gemini
+这里写 Gemini 给出的参数……
+```
+:::
+
+### 对比用户给予模型的提示词
+
+:::compare
+```Prompt GPT
+这里写给 GPT 的提示词……
+```
+
+```Prompt Gemini
+这里写给 Gemini 的提示词……
+```
+:::
