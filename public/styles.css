@@ -1146,6 +1146,53 @@ a { color: inherit; }
 
 .react-block .prompt-content { color: #1a1a1a; }
 
+/* 双栏对比容器：复用现有 Prompt / React / 提示框，桌面端并排对照，移动端自动上下堆叠。 */
+.prose .compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+  margin: 1.7em 0;
+}
+
+.prose .compare-grid > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.prose .compare-grid > .prompt-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.prose .compare-grid > .react-block {
+  border: 1px solid var(--border-react);
+}
+
+.prose .compare-grid .prompt-toolbar {
+  min-height: 40px;
+  padding: 4px 10px 4px 14px;
+}
+
+.prose .compare-grid .prompt-content {
+  flex: 1 1 auto;
+  padding: 12px 16px 14px;
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+
+.prose .compare-grid > .notice-box {
+  max-width: none;
+  padding: 0.9rem 1.25rem;
+}
+
+@media (max-width: 767px) {
+  .prose .compare-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
 .prose pre code {
   padding: 0;
   border: 0;

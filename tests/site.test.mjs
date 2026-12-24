@@ -575,6 +575,47 @@ test("Prompt 与 React 围栏生成可区分的对话组件并兼容中文旧写
   assert.match(css, /\.react-block \.prompt-toolbar \{[\s\S]*?border-bottom-color: var\(--border-react\)/);
 });
 
+test("compare 容器支持并排复用 Prompt / React 模型卡片且移动端自动单列", async () => {
+  const compareMd = [
+    ":::compare",
+    "```Prompt label-GPT",
+    "请给侧边抽屉加上平滑过渡。",
+    "```",
+    "",
+    "```Prompt Gemini",
+    "侧边抽屉使用 480ms 与 cubic-bezier(0.32, 0.72, 0, 1)。",
+    "```",
+    ":::",
+  ].join("\n");
+  const compareHtml = renderMarkdown(compareMd).html;
+  const reactCompareHtml = renderMarkdown([
+    ":::compare",
+    "```React label-GPT",
+    "duration: 200ms",
+    ":::",
+    "```",
+    "",
+    "```React label-Gemini",
+    "duration: 480ms",
+    "```",
+    ":::",
+  ].join("\n")).html;
+  const css = await readFile(new URL("styles.css", root), "utf8");
+
+  assert.match(compareHtml, /^<div class="compare-grid">[\s\S]*<\/div>$/);
+  assert.match(compareHtml, /class="prompt-block" aria-label="GPT"[\s\S]*?chatgpt-icon\.svg[\s\S]*?<span>GPT<\/span>/);
+  assert.match(compareHtml, /class="prompt-block" aria-label="Gemini"[\s\S]*?google-gemini-icon\.svg[\s\S]*?<span>Gemini<\/span>/);
+  assert.doesNotMatch(compareHtml, /react-block/);
+
+  assert.match(reactCompareHtml, /^<div class="compare-grid">[\s\S]*<\/div>$/);
+  assert.match(reactCompareHtml, /class="prompt-block react-block" aria-label="GPT"[\s\S]*?duration: 200ms\n:::/);
+  assert.match(reactCompareHtml, /class="prompt-block react-block" aria-label="Gemini"[\s\S]*?duration: 480ms/);
+
+  assert.match(css, /\.prose \.compare-grid \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.prose \.compare-grid > \.react-block \{[\s\S]*?border: 1px solid var\(--border-react\)/);
+  assert.match(css, /@media \(max-width: 767px\) \{\s*\.prose \.compare-grid \{[\s\S]*?grid-template-columns: 1fr;/);
+});
+
 test("链接文字与普通正文中的 Markdown 斜体都能正常渲染", () => {
   const { html } = renderMarkdown("这是 *普通斜体*，以及 [*Her*](https://example.com/her)。");
   assert.match(html, /这是 <em>普通斜体<\/em>/);

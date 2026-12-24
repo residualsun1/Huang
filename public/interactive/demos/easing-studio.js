@@ -126,10 +126,18 @@ function templateHtml(defaultPreset, defaultDuration) {
 
         <div class="es-param-group">
           <span class="es-term">变化方式<small lang="en">Property</small></span>
-          <div class="es-seg-group" data-role="property-group" role="group" aria-label="变化方式">
-            <button type="button" class="es-seg-btn" data-prop="slide" aria-pressed="true">实体滑入</button>
-            <button type="button" class="es-seg-btn" data-prop="fade-slide" aria-pressed="false">微移淡入</button>
-            <button type="button" class="es-seg-btn" data-prop="scale-fade" aria-pressed="false">缩放浮现</button>
+          <div class="es-param-group" data-role="property-wrap">
+            <div class="es-seg-group" data-role="property-group" role="group" aria-label="位移方式">
+              <button type="button" class="es-seg-btn" data-prop="slide" aria-pressed="true">实体 100%</button>
+              <button type="button" class="es-seg-btn" data-prop="short" aria-pressed="false">短距位移</button>
+              <button type="button" class="es-seg-btn" data-prop="scale" aria-pressed="false">缩放浮现</button>
+              <button type="button" class="es-seg-btn" data-prop="none" aria-pressed="false">无位移</button>
+            </div>
+            <span class="es-num-wrap es-hidden" data-role="short-dist-wrap">
+              <input type="number" class="es-num-input" data-role="short-dist-input" min="4" max="120" step="4" value="16" aria-label="短距位移像素" style="width:36px;">
+              <span class="es-muted" style="margin-left:2px;">px</span>
+            </span>
+            <button type="button" class="es-pill" data-role="prop-fade" aria-pressed="false">+ opacity</button>
           </div>
           <span class="es-num-wrap es-muted es-hidden" data-role="micro-prop-badge">scale + opacity</span>
         </div>
@@ -393,6 +401,8 @@ export function mount(demo, signal) {
   let category = "transition";
   let scene = "drawer";
   let propertyMode = "slide";
+  let shortDist = 16;
+  let propFade = false;
   let pts = [...PRESETS[defaultPreset].pts];
   let activePreset = defaultPreset;
   let spring = { stiffness: 300, damping: 32, mass: 1.0 };
@@ -459,8 +469,12 @@ export function mount(demo, signal) {
       if (scene === "press") return `transition: transform ${currentDuration}ms ${timing};`;
       return `transition: transform ${currentDuration}ms ${timing}, opacity ${currentDuration}ms ${timing};`;
     }
-    if (propertyMode === "slide") return `transition: transform ${currentDuration}ms ${timing};`;
-    return `transition: transform ${currentDuration}ms ${timing}, opacity ${currentDuration}ms ${timing};`;
+    if (propertyMode === "none") {
+      return propFade ? `transition: opacity ${currentDuration}ms ${timing};` : `transition: none;`;
+    }
+    return propFade
+      ? `transition: transform ${currentDuration}ms ${timing}, opacity ${currentDuration}ms ${timing};`
+      : `transition: transform ${currentDuration}ms ${timing};`;
   }
 
   function updateUI() {
@@ -474,7 +488,11 @@ export function mount(demo, signal) {
     $("transition-scenes").classList.toggle("es-hidden", !isTrans);
     $("micro-scenes").classList.toggle("es-hidden", isTrans);
     $("dir-group").classList.toggle("es-hidden", !isTrans);
-    $("property-group").classList.toggle("es-hidden", !isTrans);
+    $("property-wrap").classList.toggle("es-hidden", !isTrans);
+    $("short-dist-wrap").classList.toggle("es-hidden", !(isTrans && propertyMode === "short"));
+    $("prop-fade").setAttribute("aria-pressed", String(propFade));
+    const shortInput = $("short-dist-input");
+    if (document.activeElement !== shortInput) shortInput.value = String(shortDist);
     const mBadge = $("micro-prop-badge");
     mBadge.classList.toggle("es-hidden", isTrans);
     if (!isTrans) mBadge.textContent = MICRO_PROPS[scene] || "transform";
@@ -581,28 +599,33 @@ export function mount(demo, signal) {
     const cl = Math.max(0, Math.min(1, p));
     stageProgress.style.width = `${cl * 100}%`;
     const rm = reducedEl.checked;
+    const alpha = rm || propFade ? String(cl) : "1";
 
     if (scene === "drawer") {
-      if (rm) { drawer.style.transform = "translateX(0)"; drawer.style.opacity = String(cl); }
-      else if (propertyMode === "slide") { drawer.style.transform = `translateX(${(1 - p) * 190}px)`; drawer.style.opacity = "1"; }
-      else if (propertyMode === "fade-slide") { drawer.style.transform = `translateX(${(1 - p) * 32}px)`; drawer.style.opacity = String(cl); }
-      else { drawer.style.transform = `scale(${0.92 + p * 0.08})`; drawer.style.opacity = String(cl); }
+      if (rm || propertyMode === "none") { drawer.style.transform = "translateX(0)"; }
+      else if (propertyMode === "slide") { drawer.style.transform = `translateX(${(1 - p) * 190}px)`; }
+      else if (propertyMode === "short") { drawer.style.transform = `translateX(${(1 - p) * shortDist}px)`; }
+      else { drawer.style.transform = `scale(${0.92 + p * 0.08})`; }
+      drawer.style.opacity = alpha;
     } else if (scene === "sheet") {
-      if (rm) { sheet.style.transform = "translate(-50%, 0)"; sheet.style.opacity = String(cl); }
-      else if (propertyMode === "slide") { sheet.style.transform = `translate(-50%, ${(1 - p) * 175}px)`; sheet.style.opacity = "1"; }
-      else if (propertyMode === "fade-slide") { sheet.style.transform = `translate(-50%, ${(1 - p) * 28}px)`; sheet.style.opacity = String(cl); }
-      else { sheet.style.transform = `translate(-50%, 0) scale(${0.92 + p * 0.08})`; sheet.style.opacity = String(cl); }
+      if (rm || propertyMode === "none") { sheet.style.transform = "translate(-50%, 0)"; }
+      else if (propertyMode === "slide") { sheet.style.transform = `translate(-50%, ${(1 - p) * 175}px)`; }
+      else if (propertyMode === "short") { sheet.style.transform = `translate(-50%, ${(1 - p) * shortDist}px)`; }
+      else { sheet.style.transform = `translate(-50%, 0) scale(${0.92 + p * 0.08})`; }
+      sheet.style.opacity = alpha;
     } else if (scene === "modal") {
       scrim.style.opacity = String(cl);
-      if (rm) { modal.style.transform = "translate(-50%, -50%)"; modal.style.opacity = String(cl); }
-      else if (propertyMode === "slide") { modal.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * 180}px))`; modal.style.opacity = "1"; }
-      else if (propertyMode === "fade-slide") { modal.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * 24}px))`; modal.style.opacity = String(cl); }
-      else { modal.style.transform = `translate(-50%, -50%) scale(${0.86 + p * 0.14})`; modal.style.opacity = String(cl); }
+      if (rm || propertyMode === "none") { modal.style.transform = "translate(-50%, -50%)"; }
+      else if (propertyMode === "slide") { modal.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * 180}px))`; }
+      else if (propertyMode === "short") { modal.style.transform = `translate(-50%, calc(-50% + ${(1 - p) * shortDist}px))`; }
+      else { modal.style.transform = `translate(-50%, -50%) scale(${0.86 + p * 0.14})`; }
+      modal.style.opacity = alpha;
     } else if (scene === "page") {
-      if (rm) { pageNext.style.transform = "translateX(0)"; pageNext.style.opacity = String(cl); pageBase.style.transform = "translateX(0)"; }
-      else if (propertyMode === "slide") { pageNext.style.transform = `translateX(${(1 - p) * 100}%)`; pageNext.style.opacity = "1"; pageBase.style.transform = `translateX(${-p * 24}%)`; }
-      else if (propertyMode === "fade-slide") { pageNext.style.transform = `translateX(${(1 - p) * 32}px)`; pageNext.style.opacity = String(cl); pageBase.style.transform = "translateX(0)"; }
-      else { pageNext.style.transform = `scale(${0.94 + p * 0.06})`; pageNext.style.opacity = String(cl); pageBase.style.transform = "translateX(0)"; }
+      if (rm || propertyMode === "none") { pageNext.style.transform = "translateX(0)"; pageBase.style.transform = "translateX(0)"; }
+      else if (propertyMode === "slide") { pageNext.style.transform = `translateX(${(1 - p) * 100}%)`; pageBase.style.transform = `translateX(${-p * 24}%)`; }
+      else if (propertyMode === "short") { pageNext.style.transform = `translateX(${(1 - p) * shortDist}px)`; pageBase.style.transform = "translateX(0)"; }
+      else { pageNext.style.transform = `scale(${0.94 + p * 0.06})`; pageBase.style.transform = "translateX(0)"; }
+      pageNext.style.opacity = alpha;
     } else if (scene === "pulse") {
       if (rm) { b38Pulse.setAttribute("transform", ""); b38Pulse.setAttribute("opacity", String(p > 0.1 && p < 0.9 ? 0.65 : 0)); }
       else {
@@ -773,7 +796,11 @@ export function mount(demo, signal) {
       updateUI(); play();
     } else if (btn.dataset.prop) {
       propertyMode = btn.dataset.prop;
+      propFade = propertyMode !== "slide";
       $$("[data-prop]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      updateUI(); play();
+    } else if (btn.dataset.role === "prop-fade") {
+      propFade = !propFade;
       updateUI(); play();
     } else if (btn.dataset.preset) {
       activePreset = btn.dataset.preset;
@@ -818,6 +845,8 @@ export function mount(demo, signal) {
     speedFactor = 1;
     direction = "enter";
     propertyMode = "slide";
+    shortDist = 16;
+    propFade = false;
     rivalKey = "linear";
     reducedEl.checked = false;
     $$("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === defaultPreset)));
@@ -835,6 +864,18 @@ export function mount(demo, signal) {
       e.currentTarget.textContent = "已复制";
       setTimeout(() => { if (!signal.aborted) e.currentTarget.textContent = "复制"; }, 1200);
     } catch {}
+  }, { signal });
+
+  const shortDistInput = $("short-dist-input");
+  shortDistInput.addEventListener("input", () => {
+    const v = Number(shortDistInput.value);
+    if (!Number.isNaN(v) && v >= 0 && v <= 200) { shortDist = Math.round(v); updateUI(); }
+  }, { signal });
+  shortDistInput.addEventListener("change", () => {
+    const v = Number(shortDistInput.value);
+    shortDist = Number.isNaN(v) ? 16 : Math.max(4, Math.min(120, Math.round(v)));
+    shortDistInput.value = String(shortDist);
+    updateUI(); play();
   }, { signal });
 
   // Duration & Point & Spring inputs

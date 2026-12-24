@@ -254,21 +254,31 @@ function parseFenceInfo(value) {
   const label = rawLabel.trim().replace(/^(["'])|(["'])$/g, "");
   const normalized = normalizeLanguage(language);
 
-  // prompt 是独立的内容组件；同时兼容旧文章已经写下的中文“提示词”围栏。
-  if (normalized === "prompt" || language === "提示词") {
-    return { kind: "prompt", language: "", label: label || "Prompt" };
-  }
-
-  // React 用于展示 AI 的回应；中文“回应”作为迁移内容的兼容别名。
-  if (normalized === "react" || language === "回应") {
+  const parseDialogueModel = () => {
     const shorthand = metadata.match(/^(?:label|lable|model)[-:]\s*(gpt|chatgpt|openai|claude|gemini)$/i);
-    const modelSource = shorthand?.[1] || (attribute ? label : "");
+    const modelSource = shorthand?.[1] || (attribute ? label : metadata);
     const modelKey = modelSource.toLocaleLowerCase();
-    const model = /^(?:gpt|chatgpt|openai)$/.test(modelKey)
+    return /^(?:gpt|chatgpt|openai)$/.test(modelKey)
       ? "gpt"
       : /^(?:claude|gemini)$/.test(modelKey)
         ? modelKey
         : "";
+  };
+
+  // prompt 是独立的内容组件；同时兼容旧文章已经写下的中文“提示词”围栏，并支持模型标签。
+  if (normalized === "prompt" || language === "提示词") {
+    const model = parseDialogueModel();
+    return {
+      kind: "prompt",
+      language: "",
+      label: model ? "" : (label || "Prompt"),
+      model,
+    };
+  }
+
+  // React 用于展示 AI 的回应；中文“回应”作为迁移内容的兼容别名。
+  if (normalized === "react" || language === "回应") {
+    const model = parseDialogueModel();
     return {
       kind: "react",
       language: "",
@@ -417,7 +427,7 @@ const dialogueModels = {
 };
 
 function renderDialogueMark(kind, model = "") {
-  const modelConfig = kind === "react" ? dialogueModels[model] : null;
+  const modelConfig = (kind === "react" || kind === "prompt") ? dialogueModels[model] : null;
   if (modelConfig) {
     return `<img class="prompt-model-icon" src="${modelConfig.icon}" alt="" width="17" height="17" loading="lazy" decoding="async">`;
   }
@@ -696,6 +706,33 @@ export function renderMarkdown(markdown, options = {}) {
     }
     if (inCode) {
       code.push(line);
+      continue;
+    }
+
+    if (/^:::compare\s*$/i.test(line.trim())) {
+      flushAll();
+      const compareLines = [];
+      let innerInCode = false;
+      let closed = false;
+      for (index += 1; index < lines.length; index += 1) {
+        const innerLine = lines[index];
+        if (/^```/.test(innerLine)) {
+          innerInCode = !innerInCode;
+          compareLines.push(innerLine);
+          continue;
+        }
+        if (!innerInCode && /^:::\s*$/.test(innerLine.trim())) {
+          closed = true;
+          break;
+        }
+        compareLines.push(innerLine);
+      }
+      if (!closed) {
+        context.warnings.push("存在未闭合的 :::compare 容器，已按双栏对比渲染到文末。");
+        index = lines.length - 1;
+      }
+      const inner = renderMarkdown(compareLines.join("\n"), { ...context, appendFootnotes: false }).html;
+      html.push(`<div class="compare-grid">${inner}</div>`);
       continue;
     }
 
