@@ -345,7 +345,7 @@ test("固定夹具覆盖旧 Hugo 语法与详情页结构", async () => {
   const rendered = renderMarkdown(fixture).html;
   const page = detailPage(current, previous, next);
 
-  assert.match(rendered, /class="notice-box notice-content"/);
+  assert.match(rendered, /class="notice-box notice-tip"/);
   assert.match(rendered, /class="table-scroll"/);
   assert.match(rendered, /class="footnotes"/);
   assert.match(rendered, /class="image-loop"/);
@@ -407,7 +407,7 @@ test("正文英数与中文正文、引用分别使用对应的阅读字体", as
   assert.match(css, /\.prose \{[\s\S]*?font-family: var\(--body-reading\)/);
   assert.match(css, /\.prose blockquote \{[\s\S]*?font-family: var\(--body-kai\)/);
   assert.doesNotMatch(css, /body\.detail-writings \{/);
-  assert.match(css, /\.detail-editorial \.prose \{[\s\S]*?font-size: 15\.5px/);
+  assert.match(css, /\.detail-editorial \.prose \{[\s\S]*?font-size: 16px/);
   assert.match(css, /\.detail-editorial \.prose blockquote \{[\s\S]*?background: transparent/);
   assert.match(css, /\.detail-editorial \.article-pagination \{[\s\S]*?border-top: 0/);
   for (const { key } of groupDefinitions) {
@@ -436,12 +436,12 @@ test("移动端 notice、宽表格和文章翻页卡片不会破坏版面", asyn
   const fixture = await readFixture("markdown/legacy-features.md");
   const writing = renderMarkdown(fixture).html;
 
-  assert.match(writing, /<fieldset class="notice-box notice-content"><legend>测试提示<\/legend>[\s\S]*?<div class="table-scroll">/);
+  assert.match(writing, /<fieldset class="notice-box notice-tip"><legend>测试提示<\/legend>[\s\S]*?<div class="table-scroll">/);
   assert.match(css, /\.table-scroll \{[\s\S]*?overflow-x: auto;[\s\S]*?max-width: 100%;/);
   assert.match(css, /\.notice-box \{[^}]*min-inline-size: 0;[^}]*max-width: min\(100%, 54rem\);/);
   assert.match(css, /\.notice-body \{[\s\S]*?min-width: 0;/);
   assert.match(css, /\.article-pagination-item \{[\s\S]*?background: var\(--paper-surface\), var\(--background-100\);/);
-  assert.match(css, /a\.article-pagination-item:hover \{[\s\S]*?background: var\(--paper-surface\), #f5f5f5;/);
+  assert.match(css, /a\.article-pagination-item:hover \{[\s\S]*?background: var\(--paper-surface\), #f6f6f6;/);
   assert.match(css, /@media \(max-width: 767px\) \{\s*\.prose \.notice-box \{ padding: 12px 14px; \}/);
 });
 
@@ -666,17 +666,22 @@ test("普通段落与引用保留 Markdown 行末双空格换行", () => {
   assert.match(quote, /<blockquote><p><strong>规划\(Reasoning\)<\/strong>：第一行。<br><strong>反应\(Acting &amp; Observing\)<\/strong>：第二行。<\/p><\/blockquote>/);
 });
 
-test("Callout 引用语法按类型映射为五种提示框并移除旧 notice 短代码", () => {
+test("Callout 引用语法收敛为 NOTE / IMPORTANT / TIP 三种提示框并兼容旧标签", () => {
   const cases = [
-    ["> [!NOTE] Additional Details\n> 正文内容。", "notice-info", "Additional Details"],
-    ["> [!INFO] 补充\n> 正文内容。", "notice-info", "补充"],
-    ["> [!QUOTE] 按语\n> 正文内容。", "notice-content", "按语"],
-    ["> [!CONTENT] 按语\n> 正文内容。", "notice-content", "按语"],
-    ["> [!WARNING] 声明\n> 正文内容。", "notice-warning", "声明"],
-    ["> [!TIP] 补充\n> 正文内容。", "notice-success", "补充"],
-    ["> [!SUCCESS] 成功\n> 正文内容。", "notice-success", "成功"],
-    ["> [!CAUTION] 风险\n> 正文内容。", "notice-danger", "风险"],
-    ["> [!DANGER]\n> 默认标题。", "notice-danger", "警告"],
+    ["> [!NOTE] 说明\n> 正文内容。", "notice-note", "说明"],
+    ["> [!NOTE]\n> 默认标题。", "notice-note", "说明"],
+    ["> [!IMPORTANT] 核心结论\n> 正文内容。", "notice-important", "核心结论"],
+    ["> [!IMPORTANT]\n> 默认标题。", "notice-important", "重要"],
+    ["> [!TIP] 补充\n> 正文内容。", "notice-tip", "补充"],
+    ["> [!TIP]\n> 默认标题。", "notice-tip", "补充"],
+    // 兼容存量文章中的旧标签，统一归入三种外观
+    ["> [!INFO] 补充\n> 正文内容。", "notice-note", "补充"],
+    ["> [!QUOTE] 按语\n> 正文内容。", "notice-tip", "按语"],
+    ["> [!CONTENT] 按语\n> 正文内容。", "notice-tip", "按语"],
+    ["> [!SUCCESS] 成功\n> 正文内容。", "notice-tip", "成功"],
+    ["> [!WARNING] 声明\n> 正文内容。", "notice-important", "声明"],
+    ["> [!CAUTION] 风险\n> 正文内容。", "notice-important", "风险"],
+    ["> [!DANGER]\n> 默认标题。", "notice-important", "警告"],
   ];
 
   for (const [markdown, expectedClass, expectedTitle] of cases) {
@@ -685,8 +690,8 @@ test("Callout 引用语法按类型映射为五种提示框并移除旧 notice �
     assert.match(html, new RegExp(`<fieldset class="notice-box ${expectedClass}"><legend>${expectedTitle}<\\/legend><div class="notice-body"><p>`));
   }
 
-  const nested = renderMarkdown("> [!QUOTE] 按语\n> 引导说明\n>\n> > 嵌套引用").html;
-  assert.match(nested, /<fieldset class="notice-box notice-content"><legend>按语<\/legend><div class="notice-body"><p>引导说明<\/p>\s*<blockquote><p>嵌套引用<\/p><\/blockquote><\/div><\/fieldset>/);
+  const nested = renderMarkdown("> [!TIP] 按语\n> 引导说明\n>\n> > 嵌套引用").html;
+  assert.match(nested, /<fieldset class="notice-box notice-tip"><legend>按语<\/legend><div class="notice-body"><p>引导说明<\/p>\s*<blockquote><p>嵌套引用<\/p><\/blockquote><\/div><\/fieldset>/);
 
   const legacyWarnings = [];
   const legacy = renderMarkdown('{{% notice warning "旧写法" %}}正文{{% /notice %}}', { warnings: legacyWarnings }).html;
@@ -949,9 +954,14 @@ test("UI/UX 细化模块（M1-M5）样式、脚本与移动端可折叠目录均
   assert.match(homepageCss, /@media \(hover: hover\) \{[\s\S]*?transform: scale\(1\.018\)/);
   // M5-a: 桌面端纯文字归档卡片视觉区分
   assert.match(homepageCss, /\.entry--archive\.entry--text-only \{[\s\S]*?background: #fafafa;/);
-  // M2: 提示框低饱和出版物色板与圆角
-  assert.match(stylesCss, /\.prose \.notice-box \{[\s\S]*?--notice-accent: #4a4642;[\s\S]*?border-radius: var\(--radius-sm\);/);
-  assert.match(stylesCss, /\.prose \.notice-warning \{[\s\S]*?--notice-accent: #8a5a14;/);
+  // M2 & P2: 提示框保留 fieldset 缺口嵌大字、纯平直角、思源宋体正文与 NOTE / IMPORTANT / TIP 三档黑白灰线框
+  assert.match(stylesCss, /\.prose \.notice-box,\s*\.prose \.notice-note \{[\s\S]*?--notice-surface: #ffffff;[\s\S]*?--notice-border: #c8c8c8;/);
+  assert.match(stylesCss, /\.prose \.notice-box \{[\s\S]*?border-radius: 0;/);
+  assert.match(stylesCss, /\.prose \.notice-box > legend \{[\s\S]*?padding: 0 0\.55em;[\s\S]*?font-size: 17\.5px;/);
+  assert.doesNotMatch(stylesCss, /\.prose \.notice-box > legend \{[\s\S]*?float:/);
+  assert.match(stylesCss, /\.prose \.notice-body \{[\s\S]*?font-family: var\(--body-reading\);/);
+  assert.match(stylesCss, /\.prose \.notice-important \{[\s\S]*?--notice-surface: #ffffff;[\s\S]*?--notice-border: #1a1a1a;/);
+  assert.match(stylesCss, /\.prose \.notice-tip \{[\s\S]*?--notice-surface: #f5f5f5;[\s\S]*?--notice-border: #c8c8c8;/);
   // M3 & M5-b/c: 图片放大、标题锚点与顶部阅读进度线
   assert.match(detail, /src="\/reader-enhancements\.js(?:\?v=[0-9a-f]{12})?"/);
   assert.match(stylesCss, /\.image-lightbox::backdrop \{/);
@@ -964,4 +974,69 @@ test("UI/UX 细化模块（M1-M5）样式、脚本与移动端可折叠目录均
   assert.doesNotMatch(readerCss, /\.detail-editorial \.article-toc \{ display: none; \}/);
   assert.match(readerCss, /\.detail-editorial \.article-toc \{[\s\S]*?display: block;/);
   assert.match(tocScript, /getComputedStyle\(toc\)\.position !== "sticky"[\s\S]*?disclosure\.open = false/);
+});
+
+test("PPT 风格升级（P1-P3）：直角线框、思源宋体排版与学术卡片/并列图版语法生效", async () => {
+  const [homepageCss, stylesCss] = await Promise.all([
+    readFile(new URL("homepage.css", root), "utf8"),
+    readFile(new URL("styles.css", root), "utf8"),
+  ]);
+
+  // P1 & P2: 0px 圆角、740px 原栏宽、标题无额外底线、代码与对话块保留圆角轻阴影、引文默认细灰左线
+  assert.match(stylesCss, /--radius-sm: 0px;/);
+  assert.match(stylesCss, /--article-width: 740px;/);
+  assert.match(stylesCss, /\.prose h1,[\s\S]*?letter-spacing: 0;/);
+  assert.doesNotMatch(stylesCss, /\.detail-editorial \.prose h2 \{[\s\S]*?border-bottom:/);
+  assert.match(stylesCss, /\.code-block \{[\s\S]*?border-radius: 12px;/);
+  assert.match(stylesCss, /\.prompt-block \{[\s\S]*?border-radius: 12px;/);
+  assert.match(stylesCss, /\.detail-editorial \.prose blockquote \{[\s\S]*?border-left: 1px solid #d0d0d0;/);
+  assert.match(homepageCss, /\.archive-filters \{[\s\S]*?border-radius: 0;/);
+  assert.match(homepageCss, /\.entry-image \{[\s\S]*?border-radius: 0;/);
+
+  // P3: :::cards 学术卡片语法（自动列数、focal、band、竖线复合标题、出处底栏且不污染 TOC）
+  const cardsMd = [
+    "## 正文大节",
+    "",
+    ":::cards",
+    '::card kicker="01 脉络" cite="Miller 1987"',
+    "### 推进一｜物质状态",
+    "#### 既有对照",
+    "- 第一条",
+    "::",
+    "",
+    '::card focal band title="（二）结论" subtitle="对应第 4 章"',
+    "核心推进内容。",
+    "::",
+    ":::",
+    "",
+    "## 第二大节",
+  ].join("\n");
+  const cardsHtml = renderMarkdown(cardsMd).html;
+  assert.match(cardsHtml, /class="cards-grid cards-grid--cols-2"/);
+  assert.match(cardsHtml, /class="academic-card"[\s\S]*?class="academic-card__kicker">01 脉络<\/p>/);
+  assert.match(cardsHtml, /class="academic-card__title">推进一<span class="academic-card__pipe" aria-hidden="true"><\/span>物质状态<\/p>/);
+  assert.match(cardsHtml, /class="academic-card__label">既有对照<\/p>/);
+  assert.match(cardsHtml, /class="academic-card__footer">Miller 1987<\/footer>/);
+  assert.match(cardsHtml, /class="academic-card is-focal has-band"[\s\S]*?class="academic-card__subtitle">对应第 4 章<\/p>/);
+
+  const pageWithCards = detailPage(fixtureEntry(groupDefinitions[0], { body: cardsMd }));
+  const tocBlock = pageWithCards.match(/<aside class="article-toc"[\s\S]*?<\/aside>/)?.[0] || "";
+  assert.match(tocBlock, /正文大节/);
+  assert.match(tocBlock, /第二大节/);
+  assert.doesNotMatch(tocBlock, /推进一|既有对照|结论/);
+
+  // P3: :::plates 并列直角图版语法与比例安全校验
+  const platesHtml = renderMarkdown([
+    ':::plates contain ratio="16/9" caption="三联对照"',
+    "![图一](/images/a.webp)",
+    "![图二](/images/b.webp)",
+    "![图三](/images/c.webp)",
+    ":::",
+  ].join("\n")).html;
+  assert.match(platesHtml, /class="plate-grid plate-grid--cols-3 is-contain" role="group" style="--plate-ratio: 16 \/ 9"/);
+  assert.equal((platesHtml.match(/<figure class="markdown-image">/g) || []).length, 3);
+  assert.match(platesHtml, /class="plate-grid__caption">三联对照<\/p>/);
+
+  const unsafeRatioHtml = renderMarkdown(':::plates ratio="16/9;color:red"\n![图一](/images/a.webp)\n![图二](/images/b.webp)\n:::').html;
+  assert.doesNotMatch(unsafeRatioHtml, /style=/);
 });

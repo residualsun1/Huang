@@ -34,6 +34,133 @@ function parseShortcodeAttributes(value) {
   return attributes;
 }
 
+function parseDirectiveSpec(raw = "") {
+  const attrs = parseShortcodeAttributes(raw);
+  const stripped = String(raw).replace(/[a-z][\w-]*\s*=\s*(?:"[^"]*"|'[^']*')/gi, " ");
+  const flags = new Set(
+    stripped
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((token) => token.toLocaleLowerCase()),
+  );
+  return { attrs, flags };
+}
+
+function formatCardTitle(rawTitle, inlineMarkdown) {
+  return String(rawTitle || "")
+    .split(/\s*｜\s*|\s+\|\s+/)
+    .map((part) => inlineMarkdown(part.trim()))
+    .join('<span class="academic-card__pipe" aria-hidden="true"></span>');
+}
+
+function renderCardsBlock(blockLines, rawSpec, inlineMarkdown, context) {
+  const { attrs: gridAttrs, flags: gridFlags } = parseDirectiveSpec(rawSpec);
+  const cards = [];
+  let activeCard = null;
+  let innerInCode = false;
+
+  for (const line of blockLines) {
+    if (/^```/.test(line)) {
+      innerInCode = !innerInCode;
+      if (activeCard) activeCard.lines.push(line);
+      continue;
+    }
+    if (!innerInCode) {
+      const cardStart = line.trim().match(/^::card(?:\s+([\s\S]*))?$/i);
+      if (cardStart) {
+        if (activeCard) cards.push(activeCard);
+        activeCard = { spec: cardStart[1] || "", lines: [] };
+        continue;
+      }
+      if (/^::\s*$/.test(line.trim())) {
+        if (activeCard) {
+          cards.push(activeCard);
+          activeCard = null;
+        }
+        continue;
+      }
+    }
+    if (activeCard) activeCard.lines.push(line);
+  }
+  if (activeCard) cards.push(activeCard);
+
+  if (!cards.length) {
+    const fallback = renderMarkdown(blockLines.join("\n"), { ...context, appendFootnotes: false }).html;
+    return `<div class="cards-grid cards-grid--cols-2">${fallback}</div>`;
+  }
+
+  const renderedCards = cards.map(({ spec, lines: cardLines }) => {
+    const { attrs, flags } = parseDirectiveSpec(spec);
+    const isFocal = flags.has("focal") || String(attrs.variant || "").toLocaleLowerCase() === "focal";
+    const hasBand = flags.has("band") || flags.has("header") || attrs.band === "true" || attrs.header === "true";
+    const kicker = String(attrs.kicker || attrs.eyebrow || "").trim();
+    const subtitle = String(attrs.subtitle || "").trim();
+    const cite = String(attrs.cite || attrs.footer || "").trim();
+    let title = String(attrs.title || "").trim();
+
+    const bodyLines = [...cardLines];
+    while (bodyLines.length && !bodyLines[0].trim()) bodyLines.shift();
+    while (bodyLines.length && !bodyLines.at(-1).trim()) bodyLines.pop();
+
+    if (!title && bodyLines.length) {
+      const firstHeading = bodyLines[0].trim().match(/^#{2,3}\s+(.+)$/);
+      if (firstHeading) {
+        title = firstHeading[1].trim();
+        bodyLines.shift();
+      }
+    }
+
+    const rawBodyHtml = bodyLines.length
+      ? renderMarkdown(bodyLines.join("\n"), { ...context, appendFootnotes: false }).html
+      : "";
+    // 卡片内部的小节标题转换为无 id 标签，避免污染文章目录（TOC）与标题锚点按钮。
+    const bodyHtml = rawBodyHtml.replace(
+      /<h([2-4])\s+id="[^"]*">([\s\S]*?)<\/h\1>/g,
+      '<p class="academic-card__label">$2</p>',
+    );
+
+    const classes = ["academic-card"];
+    if (isFocal) classes.push("is-focal");
+    if (hasBand && (kicker || title || subtitle)) classes.push("has-band");
+
+    const headerParts = [];
+    if (kicker) headerParts.push(`<p class="academic-card__kicker">${inlineMarkdown(kicker)}</p>`);
+    if (title) headerParts.push(`<p class="academic-card__title">${formatCardTitle(title, inlineMarkdown)}</p>`);
+    if (subtitle) headerParts.push(`<p class="academic-card__subtitle">${inlineMarkdown(subtitle)}</p>`);
+
+    const headerHtml = headerParts.length ? `<header class="academic-card__header">${headerParts.join("")}</header>` : "";
+    const bodyWrapHtml = bodyHtml ? `<div class="academic-card__body">${bodyHtml}</div>` : "";
+    const footerHtml = cite ? `<footer class="academic-card__footer">${inlineMarkdown(cite)}</footer>` : "";
+
+    return `<article class="${classes.join(" ")}">${headerHtml}${bodyWrapHtml}${footerHtml}</article>`;
+  });
+
+  const explicitCols = Number(gridAttrs.cols) || (gridFlags.has("3") ? 3 : gridFlags.has("2") ? 2 : gridFlags.has("1") ? 1 : 0);
+  const cols = [1, 2, 3].includes(explicitCols)
+    ? explicitCols
+    : (cards.length === 3 ? 3 : cards.length === 1 ? 1 : 2);
+
+  return `<div class="cards-grid cards-grid--cols-${cols}">${renderedCards.join("")}</div>`;
+}
+
+function renderPlatesBlock(blockLines, rawSpec, inlineMarkdown, context) {
+  const { attrs, flags } = parseDirectiveSpec(rawSpec);
+  const innerHtml = renderMarkdown(blockLines.join("\n"), { ...context, appendFootnotes: false }).html;
+  const figureCount = (innerHtml.match(/<figure class="markdown-image">/g) || []).length;
+  const explicitCols = Number(attrs.cols) || (flags.has("3") ? 3 : flags.has("2") ? 2 : 0);
+  const cols = [2, 3].includes(explicitCols) ? explicitCols : (figureCount === 3 ? 3 : 2);
+  const isContain = flags.has("contain") || String(attrs.fit || "").toLocaleLowerCase() === "contain";
+  const ratioMatch = String(attrs.ratio || "").trim().match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  const styleAttr = ratioMatch ? ` style="--plate-ratio: ${ratioMatch[1]} / ${ratioMatch[2]}"` : "";
+  const captionText = String(attrs.caption || "").trim();
+  const captionHtml = captionText ? `<p class="plate-grid__caption">${inlineMarkdown(captionText)}</p>` : "";
+  const classes = ["plate-grid", `plate-grid--cols-${cols}`];
+  if (isContain) classes.push("is-contain");
+
+  return `<div class="${classes.join(" ")}" role="group"${styleAttr}>${innerHtml}${captionHtml}</div>`;
+}
+
 const metingTypes = new Set(["song", "playlist", "album", "artist"]);
 
 function metingConfigFromAttributes(attributes) {
@@ -470,22 +597,23 @@ function joinParagraphLines(lines) {
 }
 
 const calloutTypes = {
-  note: { variant: "info", defaultTitle: "提示" },
-  info: { variant: "info", defaultTitle: "提示" },
-  quote: { variant: "content", defaultTitle: "提示" },
-  content: { variant: "content", defaultTitle: "提示" },
-  warning: { variant: "warning", defaultTitle: "注意" },
-  tip: { variant: "success", defaultTitle: "提示" },
-  success: { variant: "success", defaultTitle: "提示" },
-  caution: { variant: "danger", defaultTitle: "警告" },
-  danger: { variant: "danger", defaultTitle: "警告" },
+  note: { variant: "note", defaultTitle: "说明" },
+  info: { variant: "note", defaultTitle: "说明" },
+  important: { variant: "important", defaultTitle: "重要" },
+  warning: { variant: "important", defaultTitle: "注意" },
+  caution: { variant: "important", defaultTitle: "警告" },
+  danger: { variant: "important", defaultTitle: "警告" },
+  tip: { variant: "tip", defaultTitle: "补充" },
+  quote: { variant: "tip", defaultTitle: "按语" },
+  content: { variant: "tip", defaultTitle: "按语" },
+  success: { variant: "tip", defaultTitle: "补充" },
 };
 
 function renderQuoteBlock(quoteLines, context) {
   const firstLine = (quoteLines[0] || "").trim();
   const callout = firstLine.match(/^\[!([a-z][\w-]*)\][+-]?(?:[ \t]+([\s\S]*))?$/i);
   if (callout) {
-    const config = calloutTypes[callout[1].toLocaleLowerCase()] || { variant: "content", defaultTitle: "提示" };
+    const config = calloutTypes[callout[1].toLocaleLowerCase()] || { variant: "note", defaultTitle: "说明" };
     const title = (callout[2] || "").trim() || config.defaultTitle;
     const body = quoteLines.slice(1).join("\n").trim();
     const inner = body ? renderMarkdown(body, { ...context, appendFootnotes: false }).html : "";
@@ -709,31 +837,43 @@ export function renderMarkdown(markdown, options = {}) {
       continue;
     }
 
-    if (/^:::compare\s*$/i.test(line.trim())) {
-      flushAll();
-      const compareLines = [];
-      let innerInCode = false;
-      let closed = false;
-      for (index += 1; index < lines.length; index += 1) {
-        const innerLine = lines[index];
-        if (/^```/.test(innerLine)) {
-          innerInCode = !innerInCode;
-          compareLines.push(innerLine);
-          continue;
+    const containerMatch = line.trim().match(/^:::(compare|cards|plates)(?:\s+([\s\S]*))?$/i);
+    if (containerMatch) {
+      const containerKind = containerMatch[1].toLocaleLowerCase();
+      const containerSpec = containerMatch[2] || "";
+      if (containerKind !== "compare" || !containerSpec.trim()) {
+        flushAll();
+        const blockLines = [];
+        let innerInCode = false;
+        let closed = false;
+        for (index += 1; index < lines.length; index += 1) {
+          const innerLine = lines[index];
+          if (/^```/.test(innerLine)) {
+            innerInCode = !innerInCode;
+            blockLines.push(innerLine);
+            continue;
+          }
+          if (!innerInCode && /^:::\s*$/.test(innerLine.trim())) {
+            closed = true;
+            break;
+          }
+          blockLines.push(innerLine);
         }
-        if (!innerInCode && /^:::\s*$/.test(innerLine.trim())) {
-          closed = true;
-          break;
+        if (!closed) {
+          const label = containerKind === "compare" ? "双栏对比" : containerKind === "cards" ? "学术卡片" : "并列图版";
+          context.warnings.push(`存在未闭合的 :::${containerKind} 容器，已按${label}渲染到文末。`);
+          index = lines.length - 1;
         }
-        compareLines.push(innerLine);
+        if (containerKind === "compare") {
+          const inner = renderMarkdown(blockLines.join("\n"), { ...context, appendFootnotes: false }).html;
+          html.push(`<div class="compare-grid">${inner}</div>`);
+        } else if (containerKind === "cards") {
+          html.push(renderCardsBlock(blockLines, containerSpec, inlineMarkdown, context));
+        } else {
+          html.push(renderPlatesBlock(blockLines, containerSpec, inlineMarkdown, context));
+        }
+        continue;
       }
-      if (!closed) {
-        context.warnings.push("存在未闭合的 :::compare 容器，已按双栏对比渲染到文末。");
-        index = lines.length - 1;
-      }
-      const inner = renderMarkdown(compareLines.join("\n"), { ...context, appendFootnotes: false }).html;
-      html.push(`<div class="compare-grid">${inner}</div>`);
-      continue;
     }
 
     if (/^[ \t]*<design-demo(?=\s|>|$)/i.test(line)) {
